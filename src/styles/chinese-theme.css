@@ -735,3 +735,45 @@ hr,
     letter-spacing: 2px;
   }
 }
+
+/* ============================================================
+   水墨呼吸感 · 动效层 (提取自 prototype/ink-theme.css)
+   地图极缓明暗起伏 + 面板克制浮现；遵守 prefers-reduced-motion。
+   ============================================================ */
+
+/* 地图水墨呼吸：整幅舆图 9s 明暗起伏 */
+.map-wrapper {
+  animation: ink-breathe 9s ease-in-out infinite;
+}
+@keyframes ink-breathe {
+  0%,
+  100% {
+    filter: brightness(1);
+  }
+  50% {
+    filter: brightness(1.06);
+  }
+}
+
+/* 面板克制浮现：首次挂载淡入上浮，仅一次 */
+.panel {
+  animation: panel-rise 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+@keyframes panel-rise {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 尊重系统减弱动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  .map-wrapper,
+  .panel {
+    animation: none !important;
+  }
+}
