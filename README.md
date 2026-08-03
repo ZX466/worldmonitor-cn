@@ -107,7 +107,7 @@ See [api/README.md](api/README.md) for detailed API documentation.
 **1. Clone the repository**
 
 ```bash
-git clone https://github.com/your-org/world-monitor.git
+git clone https://github.com/ZX466/worldmonitor-cn.git
 cd world-monitor
 ```
 
@@ -520,7 +520,7 @@ This project is licensed under [AGPL-3.0-only](LICENSE).
 ## Getting Help
 
 - 📖 See the documentation above
-- 💬 [GitHub Issues](https://github.com/your-org/world-monitor/issues)
+- 💬 [GitHub Issues](https://github.com/ZX466/worldmonitor-cn/issues)
 - 📧 Contact the maintainers
 
 ---

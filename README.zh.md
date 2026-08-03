@@ -108,7 +108,7 @@ GET /api/rss-proxy?url=<encoded_rss_url>
 **1. 克隆项目**
 
 ```bash
-git clone https://github.com/your-org/world-monitor.git
+git clone https://github.com/ZX466/worldmonitor-cn.git
 cd world-monitor
 ```
 
@@ -527,7 +527,7 @@ npm run dev:happy
 ## 获取帮助
 
 - 📖 查看 [文档目录](#目录)
-- 💬 [GitHub Issues](https://github.com/your-org/world-monitor/issues)
+- 💬 [GitHub Issues](https://github.com/ZX466/worldmonitor-cn/issues)
 - 📧 联系维护者
 
 ---
