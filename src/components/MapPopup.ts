@@ -487,6 +487,21 @@ export class MapPopup {
     }
   }
 
+  public destroy(): void {
+    // 审查 H-6: 地图销毁时清理 document 级监听, 避免残留 (不触发 onClose 回调)
+    if (this.popup) {
+      if (this.outsideListenerTimeoutId !== null) {
+        window.clearTimeout(this.outsideListenerTimeoutId)
+        this.outsideListenerTimeoutId = null
+      }
+      this.popup.remove()
+      this.popup = null
+      document.removeEventListener('click', this.handleOutsideClick)
+      document.removeEventListener('touchstart', this.handleOutsideClick)
+      document.removeEventListener('keydown', this.handleEscapeKey)
+    }
+  }
+
   public setOnClose(callback: () => void): void {
     this.onClose = callback
   }
@@ -2557,7 +2572,7 @@ export class MapPopup {
         ${vessel.note ? `<p class="popup-description">${vesselNote}</p>` : ''}
         ${vessel.isDark ? `<p class="popup-description alert">${t('popups.militaryVessel.darkDescription')}</p>` : ''}
         ${vessel.usniSource ? `<p class="popup-description" style="opacity:0.7;font-size:0.85em">${t('popups.militaryVessel.approximatePosition')}</p>` : ''}
-        ${vessel.usniArticleUrl ? `<div class="popup-attribution"><a href="${escapeHtml(vessel.usniArticleUrl)}" target="_blank" rel="noopener">${t('popups.militaryVessel.usniSource')}${vessel.usniArticleDate ? ` (${new Date(vessel.usniArticleDate).toLocaleDateString()})` : ''}</a></div>` : ''}
+        ${vessel.usniArticleUrl ? `<div class="popup-attribution"><a href="${sanitizeUrl(vessel.usniArticleUrl)}" target="_blank" rel="noopener noreferrer">${t('popups.militaryVessel.usniSource')}${vessel.usniArticleDate ? ` (${new Date(vessel.usniArticleDate).toLocaleDateString()})` : ''}</a></div>` : ''}
       </div>
     `
   }
@@ -3080,7 +3095,7 @@ export class MapPopup {
           }
         </div>
         ${relatedHtml}
-        ${safeUrl ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer nofollow" class="popup-link">${t('popups.source')} →</a>` : ''}
+        ${safeUrl ? `<a href="${safeUrl}" target="_blank" rel="noopener noreferrer nofollow" class="popup-link">${t('popups.source')} →</a>` : ''}
       </div>
     `
   }

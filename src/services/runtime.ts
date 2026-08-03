@@ -213,7 +213,7 @@ async function fetchLocalWithStartupRetry(
 
   for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
     try {
-      return await nativeFetch(localUrl, init)
+      return await nativeFetch(localUrl, init?.signal ? init : { ...init, signal: AbortSignal.timeout(10000) })
     } catch (error) {
       lastError = error
 
@@ -226,7 +226,7 @@ async function fetchLocalWithStartupRetry(
         break
       }
 
-      await sleep(125 * attempt)
+      await sleep(125 * attempt * (0.5 + Math.random()))
     }
   }
 
@@ -385,6 +385,11 @@ export function installRuntimeFetchPatch(): void {
             console.log(
               `[fetch] local-only endpoint ${target} returned ${response.status}; skipping cloud fallback`,
             )
+          return response
+        }
+        // 审查 H-9: 4xx 客户端错误不回退云端(避免浪费配额), 仅 5xx 才回退
+        if (response.status >= 400 && response.status < 500) {
+          if (debug) console.log(`[fetch] local ${target} ${response.status} (4xx), skipping cloud fallback`)
           return response
         }
         if (debug) console.log(`[fetch] local ${response.status}, falling back to cloud`)

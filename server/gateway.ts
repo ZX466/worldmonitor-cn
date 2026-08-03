@@ -157,12 +157,19 @@ export function createDomainGateway(
           const body = await request.clone().json()
           const isScalar = (x: unknown): x is string | number | boolean =>
             typeof x === 'string' || typeof x === 'number' || typeof x === 'boolean'
+          // 审查 H-8: 过滤控制参数, 且不覆盖原 URL 已有的同名查询参数
+          const CONTROL_PARAMS = new Set(['_debug'])
           for (const [k, v] of Object.entries(body as Record<string, unknown>)) {
-            if (Array.isArray(v))
+            if (CONTROL_PARAMS.has(k)) continue
+            if (Array.isArray(v)) {
+              if (url.searchParams.has(k)) continue
               v.forEach((item) => {
                 if (isScalar(item)) url.searchParams.append(k, String(item))
               })
-            else if (isScalar(v)) url.searchParams.set(k, String(v))
+            } else if (isScalar(v)) {
+              if (url.searchParams.has(k)) continue
+              url.searchParams.set(k, String(v))
+            }
           }
         } catch {
           /* non-JSON body — skip POST→GET conversion */
@@ -231,13 +238,14 @@ export function createDomainGateway(
         const tier =
           (envOverride && envOverride in TIER_HEADERS ? envOverride : null) ??
           RPC_CACHE_TIER[pathname] ??
-          'medium'
+          'no-store'
         mergedHeaders.set('Cache-Control', TIER_HEADERS[tier])
         mergedHeaders.set('X-Cache-Tier', tier)
       }
     }
     mergedHeaders.delete('X-No-Cache')
-    if (!new URL(request.url).searchParams.has('_debug')) {
+    // 审查 H-7: _debug 调试信息仅非生产环境暴露
+    if (process.env.NODE_ENV === 'production' || !new URL(request.url).searchParams.has('_debug')) {
       mergedHeaders.delete('X-Cache-Tier')
     }
 

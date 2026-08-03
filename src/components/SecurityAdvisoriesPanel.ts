@@ -1,6 +1,6 @@
 import { t } from '@/services/i18n'
 import type { SecurityAdvisory } from '@/services/security-advisories'
-import { escapeHtml } from '@/utils/sanitize'
+import { escapeHtml, sanitizeUrl } from '@/utils/sanitize'
 import { Panel } from './Panel'
 
 type AdvisoryFilter = 'all' | 'critical' | 'US' | 'AU' | 'UK' | 'NZ' | 'health'
@@ -189,7 +189,7 @@ export class SecurityAdvisoriesPanel extends Panel {
             <span class="sa-badge ${levelCls}">${levelLabel}</span>
             <span class="sa-source">${flag} ${escapeHtml(a.source)}</span>
           </div>
-          <a href="${escapeHtml(a.link)}" target="_blank" rel="noopener" class="sa-title">${escapeHtml(a.title)}</a>
+          <a href="${sanitizeUrl(a.link)}" target="_blank" rel="noopener noreferrer" class="sa-title">${escapeHtml(a.title)}</a>
           <div class="sa-time">${this.formatTime(a.pubDate)}</div>
         </div>`
         })

@@ -189,6 +189,7 @@ export class MapComponent {
     nuclear: new Set(),
   }
   private boundVisibilityHandler!: () => void
+  private boundThemeHandler!: () => void  // 审查 H-6: theme-changed 监听引用, 供 destroy 移除
   private renderScheduled = false
   private lastRenderTime = 0
   private readonly MIN_RENDER_INTERVAL_MS = 100
@@ -235,10 +236,11 @@ export class MapComponent {
     this.loadMapData()
     this.setupResizeObserver()
 
-    window.addEventListener('theme-changed', () => {
+    this.boundThemeHandler = () => {
       this.baseRendered = false
       this.render()
-    })
+    }
+    window.addEventListener('theme-changed', this.boundThemeHandler)
   }
 
   private setupResizeObserver(): void {
@@ -276,6 +278,8 @@ export class MapComponent {
 
   public destroy(): void {
     document.removeEventListener('visibilitychange', this.boundVisibilityHandler)
+    window.removeEventListener('theme-changed', this.boundThemeHandler)  // 审查 H-6
+    this.popup?.destroy()  // 审查 H-6: 清理 MapPopup 的 document 级监听
     if (this.healthCheckIntervalId) {
       clearInterval(this.healthCheckIntervalId)
       this.healthCheckIntervalId = null

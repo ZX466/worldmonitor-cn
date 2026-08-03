@@ -116,6 +116,13 @@ export default async function handler(request) {
       headers: { ...cors, 'Content-Type': 'application/json' },
     })
   }
+  // 审查 H-18: channel 校验, 防止注入字符拼入 YouTube URL
+  if (!/^[A-Za-z0-9_@.-]{1,64}$/.test(channel)) {
+    return new Response(JSON.stringify({ error: 'Invalid channel parameter' }), {
+      status: 400,
+      headers: { ...cors, 'Content-Type': 'application/json' },
+    })
+  }
 
   // Fallback: direct scrape (limited from datacenter IPs)
   try {
@@ -123,6 +130,7 @@ export default async function handler(request) {
     const response = await fetch(`https://www.youtube.com/${channelHandle}/live`, {
       headers: { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36' },
       redirect: 'follow',
+      signal: AbortSignal.timeout(10000),
     })
     if (!response.ok) {
       return new Response(JSON.stringify({ videoId: null, channelExists: false }), {
@@ -141,11 +149,13 @@ export default async function handler(request) {
     }
 
     let videoId = null
+    let isLive = false
     const detailsIdx = html.indexOf('"videoDetails"')
     if (detailsIdx !== -1) {
       const block = html.substring(detailsIdx, detailsIdx + 5000)
       const vidMatch = block.match(/"videoId":"([a-zA-Z0-9_-]{11})"/)
       const liveMatch = block.match(/"isLive"\s*:\s*true/)
+      isLive = Boolean(liveMatch)
       if (vidMatch && liveMatch) videoId = vidMatch[1]
     }
 

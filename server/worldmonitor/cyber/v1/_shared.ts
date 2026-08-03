@@ -42,7 +42,8 @@ const OTX_INDICATORS_URL =
 const ABUSEIPDB_BLACKLIST_URL = 'https://api.abuseipdb.com/api/v2/blacklist'
 
 const UPSTREAM_TIMEOUT_MS = 8000
-const GEO_MAX_UNRESOLVED = 250
+const GEO_MAX_UNRESOLVED = 100  // 审查 H-12: 250->100 减少免费 GeoIP 调用
+let geoFailCount = 0  // 审查 H-12: GeoIP 失败采样计数
 const GEO_CONCURRENCY = 16
 const GEO_OVERALL_TIMEOUT_MS = 15_000
 const GEO_PER_IP_TIMEOUT_MS = 1500
@@ -367,7 +368,8 @@ async function fetchGeoIp(
 ): Promise<{ lat: number; lon: number; country: string } | null> {
   // Primary: ipinfo.io
   try {
-    const resp = await fetch(`https://ipinfo.io/${encodeURIComponent(ip)}/json`, {
+    const geoToken = process.env.IPINFO_TOKEN
+    const resp = await fetch(`https://ipinfo.io/${encodeURIComponent(ip)}/json${geoToken ? `?token=${geoToken}` : ''}`, {
       headers: { 'User-Agent': CHROME_UA },
       signal: signal || AbortSignal.timeout(GEO_PER_IP_TIMEOUT_MS),
     })
@@ -380,8 +382,9 @@ async function fetchGeoIp(
         return { lat: lat!, lon: lon!, country: normalizeCountry(data.country) }
       }
     }
-  } catch {
-    /* fall through */
+  } catch (err) {
+    // 审查 H-12: 采样日志 (每 20 次记一条)
+    if (++geoFailCount % 20 === 0) console.warn('[cyber] ipinfo GeoIP failures:', geoFailCount, err instanceof Error ? err.message : '')
   }
 
   // Check if already aborted before fallback
@@ -404,7 +407,8 @@ async function fetchGeoIp(
     const lon = toFiniteNumber(data.longitude)
     if (!hasValidCoordinates(lat, lon)) return null
     return { lat: lat!, lon: lon!, country: normalizeCountry(data.countryCode || data.countryName) }
-  } catch {
+  } catch (err) {
+    if (++geoFailCount % 20 === 0) console.warn('[cyber] freeipapi GeoIP failures:', geoFailCount, err instanceof Error ? err.message : '')
     return null
   }
 }

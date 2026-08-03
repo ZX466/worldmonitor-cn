@@ -77,6 +77,48 @@
       "stockIndex": "股票指数：{{value}}",
       "recentHeadlines": "**近期头条：**",
       "activeStrikes": "检测到{{count}}起活跃罢工"
+    },
+    "assessmentUnavailable": "评估不可用。",
+    "ciiUnavailable": "该国 CII 评分不可用。",
+    "detected": "已发现",
+    "economicIndicators": "经济指标",
+    "foreignFlights": "外国航班",
+    "foreignPresence": "外国存在",
+    "militaryActivity": "军事活动",
+    "navalVessels": "海军舰艇",
+    "nearbyPorts": "附近港口",
+    "nearestBases": "最近军事基地",
+    "noBasesNearby": "600 公里内无附近基地。",
+    "noGeometry": "无可用几何数据用于基础设施关联。",
+    "noIndicators": "无该国特定指标可用。",
+    "noInfrastructure": "600 公里内未发现关键基础设施。",
+    "noNews": "无近期该国特定报道。",
+    "noSignals": "无近期高严重性信号。",
+    "notDetected": "否",
+    "ownFlights": "本国航班",
+    "chips": {
+      "activeSirens": "活跃警报",
+      "activeStrikes": "活跃打击",
+      "advisory": "旅行提醒",
+      "aisDisruptions": "AIS 中断",
+      "aviationDisruptions": "航空中断",
+      "climateStress": "气候压力",
+      "conflictEvents": "冲突事件",
+      "criticalNews": "重要新闻",
+      "cyberThreats": "网络威胁",
+      "displaced": "流离失所",
+      "doNotTravel": "切勿前往",
+      "earthquakes": "地震",
+      "exerciseCaution": "谨慎前往",
+      "gpsJammingZones": "GPS 干扰区",
+      "militaryAir": "军事空中",
+      "navalVessels": "海军舰艇",
+      "outages": "断网",
+      "protests": "抗议",
+      "reconsiderTravel": "重新考虑前往",
+      "satelliteFires": "卫星火点",
+      "sirens24h": "警报 / 24小时",
+      "temporalAnomalies": "时序异常"
     }
   },
   "header": {
@@ -142,7 +184,8 @@
     "panelCatCentralBanks": "央行与经济",
     "panelCatDeals": "交易与机构",
     "panelCatGulfMena": "海湾与中东",
-    "panelCatTradePolicy": "贸易政策"
+    "panelCatTradePolicy": "贸易政策",
+    "downloadApp": "下载应用"
   },
   "panels": {
     "liveNews": "实时新闻",
@@ -1501,6 +1544,10 @@
       "topProducers": "主要生产国",
       "upstreamUnavailable": "供应链数据暂时不可用 — 显示缓存数据",
       "warnings": "条警告"
+    },
+    "map": {
+      "hideMap": "隐藏地图",
+      "showMap": "显示地图"
     }
   },
   "popups": {

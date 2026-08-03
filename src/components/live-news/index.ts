@@ -11,6 +11,9 @@ import { buildHlsProxyUrl, type PlayerContext, type PlayerCallbacks, createVideo
 export type { LiveChannel, StoredLiveChannels } from './channel-data'
 export { OPTIONAL_LIVE_CHANNELS, OPTIONAL_CHANNEL_REGIONS, CHINA_CHANNEL_REGIONS, BUILTIN_IDS, getDefaultLiveChannels, getFilteredOptionalChannels, getFilteredChannelRegions, saveChannelsToStorage, loadChannelsFromStorage } from './channel-data'
 
+// YouTube videoId 校验 (审查 H-4: 原 /^[w-]/ 是字面字符类只匹配 w 和 -, 真实 videoId 全部失败)
+const YOUTUBE_ID_RE = /^[\w-]{10,12}$/
+
 export class LiveNewsPanel extends Panel {
   private channels: LiveChannel[] = []
   private activeChannel!: LiveChannel
@@ -430,7 +433,7 @@ export class LiveNewsPanel extends Panel {
     })
     if (this.getDirectHlsUrl(channel.id) || this.getProxiedHlsUrl(channel.id)) { this.renderNativeHlsPlayer(); return }
     if (channel.hlsUrl) { this.renderChinaHlsPlayer(channel.hlsUrl); return }
-    if (!channel.videoId || !/^[w-]{10,12}$/.test(channel.videoId)) { this.showOfflineMessage(channel); return }
+    if (!channel.videoId || !YOUTUBE_ID_RE.test(channel.videoId)) { this.showOfflineMessage(channel); return }
     if (this.useDesktopEmbedProxy) { renderDesktopEmbedAsync(true, this.playerCtx, this.playerCb); return }
     if (!this.player) { this.ensurePlayerContainer(); void this.initializePlayer(); return }
     this.syncPlayerState()
@@ -535,7 +538,7 @@ export class LiveNewsPanel extends Panel {
     await this.resolveChannelVideo(this.activeChannel, useFallbackVideo)
     if (this.getDirectHlsUrl(this.activeChannel.id) || this.getProxiedHlsUrl(this.activeChannel.id)) { this.renderNativeHlsPlayer(); return }
     if (this.activeChannel.hlsUrl) { this.renderChinaHlsPlayer(this.activeChannel.hlsUrl); return }
-    if (!this.activeChannel.videoId || !/^[w-]{10,12}$/.test(this.activeChannel.videoId)) { this.showOfflineMessage(this.activeChannel); return }
+    if (!this.activeChannel.videoId || !YOUTUBE_ID_RE.test(this.activeChannel.videoId)) { this.showOfflineMessage(this.activeChannel); return }
     if (this.useDesktopEmbedProxy) { renderDesktopEmbedAsync(true, this.playerCtx, this.playerCb); return }
     const apiLoaded = await loadYouTubeApi()
     if (!apiLoaded) { this.showEmbedError(this.activeChannel, -1); return }
