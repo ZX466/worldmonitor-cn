@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>天下观 · 国家简报 —— 乌克兰</title>
+<link rel="stylesheet" href="ink-theme.css" />
+<style>
+  body { padding: 22px; }
+  .page-head { margin-bottom: 16px; }
+  .head-nav { display: flex; align-items: center; gap: 14px; }
+  .back { font-size: 13px; color: var(--text-dim); letter-spacing: 1px; }
+  .back:hover { color: var(--accent); }
+  .crumb { font-size: 12px; color: var(--text-muted); letter-spacing: 2px; }
+  .crumb b { color: var(--text); font-weight: 500; }
+
+  .brief-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 18px 22px; }
+  .bh-left { display: flex; gap: 14px; align-items: center; }
+  .flag { font-size: 40px; line-height: 1; }
+  .bh-name { font-family: var(--font-title); font-size: 30px; letter-spacing: 3px; color: var(--text); }
+  .bh-sub { font-size: 12px; color: var(--text-muted); letter-spacing: 1px; margin-top: 2px; }
+  .bh-right { display: flex; gap: 8px; align-items: center; }
+
+  .grid { display: grid; grid-template-columns: 320px 1fr; gap: 16px; margin-top: 16px; }
+  .col-left { display: flex; flex-direction: column; gap: 16px; }
+  .col-right { display: flex; flex-direction: column; gap: 16px; }
+
+  .panel-head small { font-family: var(--font-body); font-size: 11px; color: var(--text-muted); letter-spacing: 1px; margin-left: 8px; }
+  .panel-body { padding: 14px 16px; }
+
+  /* CII 大分值 */
+  .cii-big { display: flex; align-items: baseline; gap: 10px; }
+  .cii-big .val { font-family: var(--font-mono); font-size: 42px; font-weight: 700; line-height: 1; }
+  .cii-big .val.ci { color: var(--critical); }
+  .cii-big .meta { font-size: 12px; color: var(--text-faint); }
+  .comp { display: flex; align-items: center; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--text-dim); }
+  .comp .lab { width: 72px; flex: none; }
+  .comp .bar { flex: 1; height: 6px; background: rgba(255,255,255,.06); overflow: hidden; }
+  .comp i { display: block; height: 100%; }
+  .comp .n { width: 28px; text-align: right; font-family: var(--font-mono); color: var(--text); }
+
+  /* 信号 */
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 11px; padding: 3px 9px; border: 1px solid transparent; border-radius: 999px; letter-spacing: .5px; }
+  .chip.conflict { color: var(--critical); background: rgba(196,30,58,.12); border-color: rgba(196,30,58,.35); }
+  .chip.military { color: var(--high); background: rgba(230,92,0,.12); border-color: rgba(230,92,0,.35); }
+  .chip.outage, .chip.climate { color: var(--elevated); background: rgba(212,160,23,.12); border-color: rgba(212,160,23,.35); }
+  .chip.quake { color: var(--high); background: rgba(230,92,0,.12); border-color: rgba(230,92,0,.35); }
+  .chip.displacement, .chip.stock { color: var(--text-dim); background: var(--overlay-subtle); border-color: var(--border); }
+  .chip.protest { color: var(--high); background: rgba(230,92,0,.12); border-color: rgba(230,92,0,.35); }
+  .chip.advisory { color: var(--elevated); background: rgba(212,160,23,.12); border-color: rgba(212,160,23,.35); }
+
+  /* 小型网格 */
+  .mini-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .metric { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .metric .lab { font-size: 12px; color: var(--text-muted); }
+  .metric .val { font-size: 11px; padding: 2px 8px; border: 1px solid transparent; border-radius: 999px; }
+  .vchp { color: var(--text-dim); background: var(--overlay-subtle); border-color: var(--border); }
+  .vchok { color: var(--normal); background: rgba(46,139,87,.12); border-color: rgba(46,139,87,.35); }
+  .vchwarn { color: var(--high); background: rgba(230,92,0,.12); border-color: rgba(230,92,0,.35); }
+  .vchdang { color: var(--critical); background: rgba(196,30,58,.12); border-color: rgba(196,30,58,.35); }
+
+  /* 市场 */
+  .mkt { display: flex; align-items: center; gap: 8px; padding: 7px 0; font-size: 13px; }
+  .mkt .q { flex: 1; color: var(--text-secondary); }
+  .mkt .prob { font-family: var(--font-mono); font-weight: 700; }
+  .mkt .up { color: var(--normal); } .mkt .dn { color: var(--critical); }
+
+  /* 新闻 */
+  .item-title { font-size: 14px; line-height: 1.6; color: var(--text-secondary); }
+
+  /* 附近基地 */
+  .base { display: flex; justify-content: space-between; gap: 8px; padding: 6px 0; font-size: 13px; }
+  .base .nm { color: var(--text-secondary); }
+  .base .ds { color: var(--text-faint); font-size: 11px; font-family: var(--font-mono); }
+
+  .assessment { font-size: 13px; color: var(--text-secondary); line-height: 1.8; }
+  .assessment b { color: var(--text); font-weight: 600; }
+</style>
+</head>
+<body>
+  <header class="page-head" data-od-id="app-header">
+    <div class="head-nav">
+      <a class="back" href="main-dashboard.html">← 返回主界面</a>
+      <span class="seal">观</span>
+      <div>
+        <div class="brand-title" style="font-size:22px">天下观</div>
+        <div class="brand-sub">完整版 · 国家简报</div>
+      </div>
+      <span class="crumb">主界面 / <b>国家简报</b></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span class="dot live"></span>
+      <span style="font-size:11px;color:var(--text-muted);letter-spacing:1px">实时</span>
+      <span class="demo-note">演示数据 · 非实时</span>
+    </div>
+  </header>
+
+  <section class="panel brief-head" data-od-id="brief-header">
+    <div class="bh-left">
+      <span class="flag">🇺🇦</span>
+      <div>
+        <div class="bh-name">乌克兰</div>
+        <div class="bh-sub">乌克兰 · 东欧 · 冲突核心区 · 更新于 09:12</div>
+      </div>
+    </div>
+    <div class="bh-right">
+      <span class="badge critical">冲突</span>
+      <span class="badge high">军事活动</span>
+      <button class="btn btn-ghost">关注</button>
+      <button class="btn btn-primary">配对简报</button>
+    </div>
+  </section>
+
+  <div class="grid" data-od-id="brief-grid">
+    <!-- 左列 -->
+    <div class="col-left">
+      <section class="panel" data-od-id="brief-cii">
+        <div class="panel-head">国家不稳定指数 <small>CII</small></div>
+        <div class="panel-body">
+          <div class="cii-big">
+            <span class="val ci">7.8</span>
+            <span class="meta">高风险 · 演示</span>
+          </div>
+          <div class="comp"><span class="lab">冲突风险</span><div class="bar"><i style="width:82%;background:var(--critical)"></i></div><span class="n">82</span></div>
+          <div class="comp"><span class="lab">军事活动</span><div class="bar"><i style="width:74%;background:var(--high)"></i></div><span class="n">74</span></div>
+          <div class="comp"><span class="lab">经济压力</span><div class="bar"><i style="width:55%;background:var(--elevated)"></i></div><span class="n">55</span></div>
+          <div class="comp"><span class="lab">社会动荡</span><div class="bar"><i style="width:48%;background:var(--elevated)"></i></div><span class="n">48</span></div>
+        </div>
+      </section>
+
+      <section class="panel" data-od-id="brief-signals">
+        <div class="panel-head">影响信号</div>
+        <div class="panel-body">
+          <div class="chips">
+            <span class="chip conflict">冲突</span>
+            <span class="chip military">军事</span>
+            <span class="chip outage">电网中断</span>
+            <span class="chip displacement">流离失所</span>
+            <span class="chip protest">抗议</span>
+            <span class="chip advisory">旅行警告</span>
+            <span class="chip stock">市场</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-od-id="brief-military">
+        <div class="panel-head">军事态势 <small>MILITARY</small></div>
+        <div class="panel-body">
+          <div class="mini-grid">
+            <div class="metric"><span class="lab">军机活动</span><span class="val vchdang">高</span></div>
+            <div class="metric"><span class="lab">舰队部署</span><span class="val vchwarn">中</span></div>
+            <div class="metric"><span class="lab">部队调动</span><span class="val vchwarn">中</span></div>
+            <div class="metric"><span class="lab">防空警报</span><span class="val vchdang">高</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel" data-od-id="brief-infra">
+        <div class="panel-head">基础设施 <small>INFRASTRUCTURE</small></div>
+        <div class="panel-body">
+          <div class="mini-grid">
+            <div class="metric"><span class="lab">电力中断</span><span class="val vchdang">2 处</span></div>
+            <div class="metric"><span class="lab">网络故障</span><span class="val vchwarn">1 处</span></div>
+            <div class="metric"><span class="lab">海底光缆</span><span class="val vchp">正常</span></div>
+            <div class="metric"><span class="lab">交通枢纽</span><span class="val vchwarn">部分</span></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- 右列 -->
+    <div class="col-right">
+      <div class="panel" data-od-id="brief-assessment">
+        <div class="panel-head">AI 综合研判</div>
+        <div class="panel-body">
+          <p class="assessment"><b>风险研判：</b>当前冲突风险维持高位，军事活动与防空警报频次上升，电网与交通基础设施部分受损。建议持续关注能源与航运相关数据，警惕局势进一步升级。</p>
+        </div>
+      </div>
+
+      <div class="panel" data-od-id="brief-news">
+        <div class="panel-head">相关新闻 <small>NEWS</small></div>
+        <div class="panel-body">
+          <div class="item">
+            <div class="item-head"><span class="badge critical">冲突</span><span class="item-meta">新华社 · 2 分钟前</span></div>
+            <div class="item-title">【演示】多国就地区局势举行磋商，呼吁各方保持克制</div>
+          </div>
+          <div class="item">
+            <div class="item-head"><span class="badge high">能源</span><span class="item-meta">财新网 · 8 分钟前</span></div>
+            <div class="item-title">【演示】国际油价震荡，市场关注能源供应前景</div>
+          </div>
+          <div class="item">
+            <div class="item-head"><span class="badge elevated">经济</span><span class="item-meta">第一财经 · 12 分钟前</span></div>
+            <div class="item-title">【演示】地区经济指标波动，财政压力显现</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="panel" data-od-id="brief-markets">
+        <div class="panel-head">预测市场 <small>PREDICTIONS</small></div>
+        <div class="panel-body">
+          <div class="mkt"><span class="q">年内达成停火协议？</span><span class="prob up">38%</span></div>
+          <div class="mkt"><span class="q">能源价格持续走高？</span><span class="prob up">61%</span></div>
+          <div class="mkt"><span class="q">国际援助规模扩大？</span><span class="prob dn">34%</span></div>
+        </div>
+      </div>
+
+      <div class="panel" data-od-id="brief-econ">
+        <div class="panel-head">经济指标 <small>ECONOMIC</small></div>
+        <div class="panel-body">
+          <div class="mini-grid">
+            <div class="metric"><span class="lab">GDP 增速</span><span class="val vchp">-2.1%</span></div>
+            <div class="metric"><span class="lab">通胀率</span><span class="val vchwarn">8.4%</span></div>
+            <div class="metric"><span class="lab">基准利率</span><span class="val vchp">16.0%</span></div>
+            <div class="metric"><span class="lab">汇率兑美元</span><span class="val vchp">41.2</span></div>
+          </div>
+        </div>
+      </div>
+
+      <section class="panel" data-od-id="brief-bases">
+        <div class="panel-head">附近军事基地 <small>BASES</small></div>
+        <div class="panel-body">
+          <div class="base"><span class="nm">★ 某空军基地</span><span class="ds">约 120 km</span></div>
+          <div class="base"><span class="nm">★ 某海军基地</span><span class="ds">约 340 km</span></div>
+          <div class="base"><span class="nm">★ 某陆军驻地</span><span class="ds">约 90 km</span></div>
+        </div>
+      </section>
+    </div>
+  </div>
+</body>
+</html>

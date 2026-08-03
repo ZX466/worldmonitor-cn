@@ -1,0 +1,429 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>天下观 · 全球态势 —— 主界面</title>
+<link rel="stylesheet" href="ink-theme.css" />
+<style>
+  body { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+
+  /* ---- 顶栏 ---- */
+  .page-head { flex: none; }
+  .head-left { display: flex; align-items: center; gap: 14px; }
+  .variant-tag { font-size: 11px; color: var(--accent-gold); letter-spacing: 2px; border: 1px solid var(--accent-gold); padding: 2px 8px; }
+  .head-right { display: flex; align-items: center; gap: 12px; }
+  .defcon { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-secondary); letter-spacing: 1px; }
+  .defcon b { font-family: var(--font-title); font-size: 18px; color: var(--critical); }
+  .clock { font-family: var(--font-mono); font-size: 13px; color: var(--text-dim); letter-spacing: 1px; }
+  .search { display: flex; align-items: center; gap: 6px; border: 1px solid var(--border-subtle); background: #251818; padding: 0 10px; height: 34px; }
+  .search input { border: none; background: transparent; padding: 0; width: 150px; font-size: 13px; }
+  .search kbd { font-size: 10px; color: var(--text-faint); border: 1px solid var(--border-subtle); padding: 1px 5px; }
+
+  /* ---- 主体 ---- */
+  .app-body { flex: 1; display: grid; grid-template-columns: 210px 1fr 372px; gap: 0; min-height: 0; }
+
+  /* 左侧图层 */
+  .layer-rail { border-right: 1px solid var(--border); overflow-y: auto; background: var(--bg-secondary); padding: 12px 0; }
+  .rail-title { font-family: var(--font-title); letter-spacing: 3px; font-size: 15px; color: var(--text); padding: 4px 16px 10px; }
+  .layer { display: flex; align-items: center; gap: 10px; padding: 7px 16px; cursor: pointer; color: var(--text-secondary); font-size: 13px; }
+  .layer:hover { background: var(--surface-hover); color: var(--text); }
+  .layer .sw { width: 28px; height: 16px; border: 1px solid var(--border-subtle); background: var(--surface); position: relative; flex: none; }
+  .layer .sw::after { content:''; position:absolute; top:2px; left:2px; width:10px; height:10px; background: var(--text-ghost); transition: all .2s; }
+  .layer.on { color: var(--text); }
+  .layer.on .sw { border-color: var(--border-strong); }
+  .layer.on .sw::after { left: 14px; background: var(--accent); }
+  .layer .cnt { margin-left: auto; font-family: var(--font-mono); font-size: 11px; color: var(--text-faint); }
+  .layer.on .cnt { color: var(--accent); }
+
+  /* 地图区 */
+  .map-zone { background: var(--map-bg); position: relative; overflow: hidden; display: flex; }
+  .map-wrap { position: relative; width: 100%; aspect-ratio: 1010 / 666; margin: auto; max-width: 100%; }
+  .map-wrap svg { width: 100%; height: 100%; display: block; opacity: .92; }
+  /* 水墨纹理覆盖 */
+  .map-wrap::after { content:''; position:absolute; inset:0; pointer-events:none;
+    background-image: url("data:image/svg+xml,%3Csvg width='100%' height='100%' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 .08 0'/%3E%3C/filter%3E%3Crect width='100%' height='100%' filter='url(%23p)'/%3E%3C/svg%3E");
+    mix-blend-mode: overlay; opacity:.5; }
+
+  .hotspot { position: absolute; transform: translate(-50%,-50%); z-index: 3; }
+  .hotspot .ring { width: 14px; height: 14px; border: 1px solid currentColor; border-radius: 50%; position: relative; }
+  .hotspot .ring::after { content:''; position:absolute; inset:3px; border-radius:50%; background: currentColor; }
+  .hotspot:hover .ring { box-shadow: 0 0 10px currentColor; }
+  .hotspot .tag { position: absolute; left: 50%; top: 16px; transform: translateX(-50%); white-space: nowrap;
+    font-size: 11px; color: var(--text); background: rgba(13,10,10,.85); border: 1px solid var(--border-subtle);
+    padding: 2px 8px; letter-spacing: 1px; opacity: 0; transition: opacity .15s; pointer-events: none; }
+  .hotspot:hover .tag, .hotspot:focus .tag, .hotspot.sel .tag { opacity: 1; }
+  .hotspot:focus-visible .ring { outline: 2px solid var(--accent-gold); outline-offset: 3px; }
+  .hotspot .tag .sev { color: var(--elevated); }
+  .hotspot.critical { color: var(--critical); }
+  .hotspot.high { color: var(--high); }
+  .hotspot.elevated { color: var(--elevated); }
+  .hotspot.hot { color: var(--accent); }
+  .hotspot.hot .ring { animation: pulse 1.8s infinite; background: rgba(212,44,32,.15); }
+
+  .map-legend { position: absolute; left: 16px; bottom: 16px; z-index: 4; background: rgba(13,10,10,.82); border: 1px solid var(--border-subtle); padding: 10px 12px; font-size: 11px; color: var(--text-secondary); letter-spacing: 1px; }
+  .map-legend h4 { font-family: var(--font-title); color: var(--text); letter-spacing: 2px; font-size: 13px; margin-bottom: 6px; }
+  .map-legend .lg { display: flex; align-items: center; gap: 6px; margin: 3px 0; }
+  .map-legend .sw2 { width: 10px; height: 10px; border-radius: 50%; border: 1px solid currentColor; }
+
+  .map-title { position: absolute; left: 16px; top: 14px; z-index: 4; font-family: var(--font-title); letter-spacing: 4px; font-size: 18px; color: var(--text); text-shadow: 0 2px 6px rgba(0,0,0,.6); }
+  .map-title small { display: block; font-family: var(--font-body); font-size: 11px; color: var(--text-muted); letter-spacing: 2px; }
+
+  /* 右侧面板栈 */
+  .panel-stack { border-left: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 10px; background: var(--bg); }
+  .panel-stack .panel { flex: none; }
+  .panel-head small { font-family: var(--font-body); font-size: 11px; color: var(--text-muted); letter-spacing: 1px; }
+  .panel-head a { font-size: 12px; letter-spacing: 1px; }
+  .min-panel { max-height: 320px; overflow: hidden; display: flex; flex-direction: column; }
+  .min-panel .panel-body { overflow-y: auto; }
+
+  /* CII 条 */
+  .cii { display: flex; align-items: baseline; gap: 8px; }
+  .cii .val { font-family: var(--font-mono); font-size: 30px; font-weight: 700; }
+  .cii .val.ci { color: var(--critical); }
+  .cii .val.hi { color: var(--high); }
+  .cii .val.ev { color: var(--elevated); }
+  .cii .val.st { color: var(--normal); }
+  .cii .meta { font-size: 11px; color: var(--text-faint); }
+  .comp { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: 11px; color: var(--text-dim); }
+  .comp .lab { width: 64px; flex: none; }
+  .comp .bar { flex: 1; height: 6px; background: rgba(255,255,255,.06); overflow: hidden; }
+  .comp i { display: block; height: 100%; }
+  .comp .n { width: 26px; text-align: right; font-family: var(--font-mono); color: var(--text); }
+
+  /* 市场 */
+  .mkt { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-size: 13px; }
+  .mkt .name { width: 64px; color: var(--text-secondary); flex: none; }
+  .mkt .px { margin-left: auto; font-family: var(--font-mono); }
+  .mkt .up { color: var(--normal); } .mkt .dn { color: var(--critical); }
+
+  /* 底部滚动条 */
+  .ticker { flex: none; border-top: 1px solid var(--border); background: var(--bg-secondary); padding: 7px 12px; display: flex; align-items: center; gap: 14px; overflow: hidden; white-space: nowrap; font-size: 12px; color: var(--text-dim); }
+  .ticker b { color: var(--accent); font-weight: 500; letter-spacing: 1px; }
+  .ticker span { margin-right: 26px; }
+
+  /* ============================================================
+     克制 · 水墨呼吸感 —— 动效与数据可视化
+     ============================================================ */
+
+  /* 地图水墨呼吸：整幅舆图极缓的墨色明暗起伏 */
+  .map-wrap { animation: ink-breathe 9s ease-in-out infinite; }
+  @keyframes ink-breathe { 0%,100% { filter: brightness(1); } 50% { filter: brightness(1.06); } }
+
+  /* 面板错落浮现：克制上浮 + 淡入 */
+  .panel-stack .panel { opacity: 0; transform: translateY(8px); animation: panel-rise .7s cubic-bezier(.22,.61,.36,1) forwards; }
+  .panel-stack .panel:nth-child(1) { animation-delay: .05s; }
+  .panel-stack .panel:nth-child(2) { animation-delay: .14s; }
+  .panel-stack .panel:nth-child(3) { animation-delay: .23s; }
+  .panel-stack .panel:nth-child(4) { animation-delay: .32s; }
+  .panel-stack .panel:nth-child(5) { animation-delay: .41s; }
+  .panel-stack .panel:nth-child(6) { animation-delay: .5s; }
+  @keyframes panel-rise { to { opacity: 1; transform: translateY(0); } }
+
+  /* 数字计数跳变：初载淡入，供 JS 驱动 */
+  .num { transition: opacity .5s; }
+  .num.playing { opacity: 1; }
+
+  /* CII 组件条：水墨上色（宽度由 JS 驱动，从 0 到目标值） */
+  .comp .bar i { width: 0 !important; transition: width 1.1s cubic-bezier(.22,.61,.36,1); }
+  .comp .bar.ready i { width: var(--w) !important; }
+
+  /* 预测市场：迷你概率条 + 计数 */
+  .mkt { position: relative; }
+  .mkt .px { position: relative; z-index: 1; }
+  .mkt .mbar { position: absolute; left: 0; right: 0; bottom: -5px; height: 2px; background: rgba(255,255,255,.05); }
+  .mkt .mbar i { display: block; height: 100%; width: 0; background: currentColor; opacity: .55; transition: width 1.1s cubic-bezier(.22,.61,.36,1); }
+  .mkt.ready .mbar i { width: var(--w); }
+
+  /* 图层联动：关闭的图层热点淡入墨色消退 */
+  .hotspot { transition: opacity .5s ease; }
+  .hotspot.off { opacity: 0; pointer-events: none; }
+
+  /* 热点选中态：选中者朱砂加深并扩张，其余压暗 */
+  .map-zone.has-sel .hotspot:not(.sel) { opacity: .32; }
+  .hotspot.sel .ring { border-width: 2px; box-shadow: 0 0 14px currentColor; }
+  .hotspot.sel .ring::after { inset: 5px; }
+  .hotspot.sel .tag { opacity: 1; }
+
+  /* 实时新闻左缘朱砂细线随条目浮现 */
+  .item { animation: item-in .5s ease both; }
+  .item:nth-child(1) { animation-delay: .3s; } .item:nth-child(2) { animation-delay: .38s; }
+  .item:nth-child(3) { animation-delay: .46s; } .item:nth-child(4) { animation-delay: .54s; }
+  @keyframes item-in { from { opacity: 0; transform: translateX(-6px); } to { opacity: 1; transform: none; } }
+
+  /* 尊重系统减弱动效偏好 */
+  @media (prefers-reduced-motion: reduce) {
+    .map-wrap, .panel-stack .panel, .item, .hotspot, .comp .bar i, .mkt .mbar i { animation: none !important; transition: none !important; transform: none !important; opacity: 1 !important; }
+  }
+</style>
+</head>
+<body>
+  <header class="page-head" data-od-id="app-header">
+    <div class="head-left">
+      <span class="seal">观</span>
+      <div>
+        <div class="brand-title">天下观</div>
+        <div class="brand-sub">全球态势感知平台 · 完整版</div>
+      </div>
+      <span class="variant-tag">完整版 · 全球情报</span>
+    </div>
+    <nav class="tabs" data-od-id="region-tabs">
+      <button class="tab active">全球</button>
+      <button class="tab">美洲</button>
+      <button class="tab">欧洲</button>
+      <button class="tab">中东</button>
+      <button class="tab">非洲</button>
+      <button class="tab">拉美</button>
+      <button class="tab">亚太</button>
+    </nav>
+    <div class="head-right">
+      <div class="defcon"><span>DEFCON</span><b>3</b></div>
+      <span class="dot cached"></span>
+      <span style="font-size:11px;color:var(--text-muted);letter-spacing:1px">演示快照</span>
+      <div class="search" data-od-id="global-search">
+        <input aria-label="搜索国家 / 事件 / 资产" placeholder="搜索国家 / 事件 / 资产…" />
+        <kbd>S</kbd>
+      </div>
+      <span class="clock">2026-08-03 14:22</span>
+      <button class="btn btn-ghost" title="切换主题">T</button>
+      <span class="demo-note">演示数据 · 非实时</span>
+    </div>
+  </header>
+
+  <div class="app-body" data-od-id="app-body">
+    <!-- 地图图层 -->
+    <aside class="layer-rail" data-od-id="layer-rail">
+      <div class="rail-title">地图图层</div>
+      <div class="layer on" data-layer="conflict"><span class="sw"></span>冲突事件<span class="cnt">12</span></div>
+      <div class="layer on" data-layer="base"><span class="sw"></span>军事基地<span class="cnt">8</span></div>
+      <div class="layer on" data-layer="hotzone"><span class="sw"></span>热点区<span class="cnt">6</span></div>
+      <div class="layer on" data-layer="nuclear"><span class="sw"></span>核设施<span class="cnt">3</span></div>
+      <div class="layer on" data-layer="sanction"><span class="sw"></span>制裁<span class="cnt">5</span></div>
+      <div class="layer on" data-layer="weather"><span class="sw"></span>气象与灾害<span class="cnt">4</span></div>
+      <div class="layer on" data-layer="econ"><span class="sw"></span>经济指标<span class="cnt">9</span></div>
+      <div class="layer on" data-layer="waterway"><span class="sw"></span>水路咽喉<span class="cnt">4</span></div>
+      <div class="layer on" data-layer="net"><span class="sw"></span>网络中断<span class="cnt">2</span></div>
+      <div class="layer" data-layer="ais"><span class="sw"></span>船舶 AIS<span class="cnt">0</span></div>
+      <div class="layer" data-layer="mil"><span class="sw"></span>军事活动<span class="cnt">0</span></div>
+      <div class="layer" data-layer="protest"><span class="sw"></span>抗议事件<span class="cnt">0</span></div>
+      <div class="layer" data-layer="climate"><span class="sw"></span>气候异常<span class="cnt">0</span></div>
+    </aside>
+
+    <!-- 地图 -->
+    <section class="map-zone" data-od-id="map-zone">
+      <div class="map-title">寰宇山河图<small>WORLD ATLAS · 冲突 / 基地 / 热点 / 灾害</small></div>
+      <div class="map-wrap">
+        <img src="assets/world-map-ink.svg" alt="世界地图" />
+        <!-- 热点 -->
+        <a class="hotspot critical hot" href="country-briefing.html" data-layer="conflict" style="left:51.6%;top:41.5%" data-od-id="hotspot-ukraine"><span class="ring"></span><span class="tag">乌克兰 <b class="sev">冲突</b></span></a>
+        <a class="hotspot high" href="country-briefing.html" data-layer="hotzone" style="left:55.2%;top:47%" data-od-id="hotspot-iran"><span class="ring"></span><span class="tag">伊朗 <b class="sev">局势</b></span></a>
+        <a class="hotspot critical" href="country-briefing.html" data-layer="hotzone" style="left:71.4%;top:44%" data-od-id="hotspot-taiwan"><span class="ring"></span><span class="tag">台海 <b class="sev">热点</b></span></a>
+        <a class="hotspot elevated" href="country-briefing.html" data-layer="hotzone" style="left:70.2%;top:39.5%" data-od-id="hotspot-korea"><span class="ring"></span><span class="tag">朝鲜半岛 <b class="sev">紧张</b></span></a>
+        <a class="hotspot high" href="country-briefing.html" data-layer="conflict" style="left:66.2%;top:50%" data-od-id="hotspot-myanmar"><span class="ring"></span><span class="tag">缅甸 <b class="sev">动荡</b></span></a>
+        <a class="hotspot high" href="country-briefing.html" data-layer="conflict" style="left:52.5%;top:55%" data-od-id="hotspot-sudan"><span class="ring"></span><span class="tag">苏丹 <b class="sev">冲突</b></span></a>
+        <a class="hotspot elevated" href="country-briefing.html" data-layer="hotzone" style="left:46.5%;top:53%" data-od-id="hotspot-sahel"><span class="ring"></span><span class="tag">萨赫勒 <b class="sev">动荡</b></span></a>
+        <a class="hotspot high" href="country-briefing.html" data-layer="econ" style="left:28%;top:51.5%" data-od-id="hotspot-venezuela"><span class="ring"></span><span class="tag">委内瑞拉 <b class="sev">危机</b></span></a>
+        <a class="hotspot elevated" href="country-briefing.html" data-layer="econ" style="left:22%;top:44.5%" data-od-id="hotspot-mexico"><span class="ring"></span><span class="tag">墨西哥 <b class="sev">局势</b></span></a>
+        <a class="hotspot elevated" href="country-briefing.html" data-layer="econ" style="left:60.5%;top:40%" data-od-id="hotspot-kazakh"><span class="ring"></span><span class="tag">哈萨克 <b class="sev">关注</b></span></a>
+      </div>
+      <div class="map-legend" data-od-id="map-legend">
+        <h4>图例</h4>
+        <div class="lg"><span class="sw2" style="color:var(--critical)"></span>冲突 / 严重</div>
+        <div class="lg"><span class="sw2" style="color:var(--high)"></span>局势升级</div>
+        <div class="lg"><span class="sw2" style="color:var(--elevated)"></span>关注 / 紧张</div>
+        <div class="lg"><span class="sw2" style="color:var(--accent)"></span>实时热点</div>
+      </div>
+    </section>
+
+    <!-- 面板栈 -->
+    <aside class="panel-stack" data-od-id="panel-stack">
+      <!-- 实时新闻 -->
+      <section class="panel min-panel" data-od-id="panel-live-news">
+        <div class="panel-head">实时新闻 <small>LIVE NEWS</small><a href="panel-detail.html">展开 →</a></div>
+        <div class="panel-body">
+          <div class="item">
+            <div class="item-head"><span class="badge critical">冲突</span><span class="item-meta">新华社 · 2 分钟前</span></div>
+            <div class="item-title">【演示】多国就地区局势举行磋商，呼吁各方保持克制</div>
+          </div>
+          <div class="item">
+            <div class="item-head"><span class="badge high">能源</span><span class="item-meta">财新网 · 8 分钟前</span></div>
+            <div class="item-title">【演示】国际油价震荡，OPEC 会议临近市场观望</div>
+          </div>
+          <div class="item">
+            <div class="item-head"><span class="badge elevated">市场</span><span class="item-meta">第一财经 · 12 分钟前</span></div>
+            <div class="item-title">【演示】亚洲主要股指收盘涨跌互现，避险情绪升温</div>
+          </div>
+          <div class="item">
+            <div class="item-head"><span class="badge normal">科技</span><span class="item-meta">36氪 · 15 分钟前</span></div>
+            <div class="item-title">【演示】下一代 AI 芯片发布，算力竞争进入新阶段</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 情报流 -->
+      <section class="panel min-panel" data-od-id="panel-intel">
+        <div class="panel-head">情报流 <small>INTEL FEED</small><a href="panel-detail.html">展开 →</a></div>
+        <div class="panel-body">
+          <div class="item">
+            <div class="item-head"><span class="badge neutral">地缘</span><span class="item-meta">AI 合成 · 09:12</span></div>
+            <div class="item-title">【演示】海峡两岸周边军机活动频次较昨日上升</div>
+          </div>
+          <div class="item">
+            <div class="item-head"><span class="badge low">基础设施</span><span class="item-meta">AI 合成 · 08:47</span></div>
+            <div class="item-title">【演示】欧洲北海光缆修复完成，网络恢复</div>
+          </div>
+          <div class="item">
+            <div class="item-head"><span class="badge elevated">供应链</span><span class="item-meta">AI 合成 · 08:20</span></div>
+            <div class="item-title">【演示】红海航线通行量环比回落，运价承压</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 国家不稳定指数 -->
+      <section class="panel" data-od-id="panel-cii">
+        <div class="panel-head">国家不稳定指数 <small>CII</small><a href="panel-detail.html">详情 →</a></div>
+        <div class="panel-body">
+          <div class="cii">
+            <span class="val ci">7.8</span>
+            <span class="meta">最高 · 国家不稳定 · 演示</span>
+          </div>
+          <div class="comp"><span class="lab">冲突风险</span><div class="bar"><i data-w="82" style="background:var(--critical)"></i></div><span class="n">82</span></div>
+          <div class="comp"><span class="lab">军事活动</span><div class="bar"><i data-w="64" style="background:var(--high)"></i></div><span class="n">64</span></div>
+          <div class="comp"><span class="lab">经济压力</span><div class="bar"><i data-w="48" style="background:var(--elevated)"></i></div><span class="n">48</span></div>
+          <div class="comp"><span class="lab">社会动荡</span><div class="bar"><i data-w="55" style="background:var(--high)"></i></div><span class="n">55</span></div>
+        </div>
+      </section>
+
+      <!-- 战略风险 -->
+      <section class="panel" data-od-id="panel-strategic-risk">
+        <div class="panel-head">战略风险总览 <small>RISK</small><a href="panel-detail.html">详情 →</a></div>
+        <div class="panel-body">
+          <div class="item-head"><span class="badge critical">高热</span><span class="badge high">升级</span><span class="badge elevated">关注</span></div>
+          <div style="margin-top:8px;font-size:12px;color:var(--text-dim)">综合评估：<span class="num" style="color:var(--high)">3 / 5</span> 级 · 演示数据</div>
+        </div>
+      </section>
+
+      <!-- 预测市场 -->
+      <section class="panel" data-od-id="panel-predictions">
+        <div class="panel-head">预测市场 <small>POLYMARKET</small><a href="panel-detail.html">详情 →</a></div>
+        <div class="panel-body">
+          <div class="mkt"><span class="name">停火协议</span><span class="px up">38%</span><span class="mbar"><i data-w="38" style="color:var(--normal)"></i></span></div>
+          <div class="mkt"><span class="name">金价新高</span><span class="px up">61%</span><span class="mbar"><i data-w="61" style="color:var(--normal)"></i></span></div>
+          <div class="mkt"><span class="name">加息落地</span><span class="px dn">24%</span><span class="mbar"><i data-w="24" style="color:var(--critical)"></i></span></div>
+          <div class="mkt"><span class="name">选举结果</span><span class="px up">52%</span><span class="mbar"><i data-w="52" style="color:var(--normal)"></i></span></div>
+        </div>
+      </section>
+
+      <!-- 市场行情 -->
+      <section class="panel" data-od-id="panel-markets">
+        <div class="panel-head">市场行情 <small>MARKETS</small><a href="panel-detail.html">详情 →</a></div>
+        <div class="panel-body">
+          <div class="mkt"><span class="name">沪指</span><span class="px up">3,241.5</span></div>
+          <div class="mkt"><span class="name">恒指</span><span class="px dn">17,820.2</span></div>
+          <div class="mkt"><span class="name">布油</span><span class="px up">84.6</span></div>
+          <div class="mkt"><span class="name">黄金</span><span class="px up">2,412.0</span></div>
+          <div class="mkt"><span class="name">BTC</span><span class="px dn">58,120</span></div>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- 底部滚动 -->
+  <footer class="ticker" data-od-id="ticker">
+    <b>快讯</b>
+    <span>「演示」冲突事件 12 起 · 环比 +2</span>
+    <span>「演示」昨夜 3 处地震（≤4.5 级）</span>
+    <span>「演示」2 条海底光缆中断 · 修复中</span>
+    <span>「演示」红海咽喉通行量 -8%</span>
+    <span>「演示」金价三日连涨走势延续</span>
+  </footer>
+
+  <script>
+    (function () {
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      /* ---- 数据可视化：CII 与组件条、预测概率、市场 —— 计数 + 水墨上色 ---- */
+      function animateBar(el, delay) {
+        var w = el.getAttribute('data-w');
+        if (w) el.style.setProperty('--w', w + '%');
+        el.style.transitionDelay = delay + 'ms';
+        el.parentElement.classList.add('ready');
+      }
+      function countUp(el, target, dur, suffix) {
+        suffix = suffix || '';
+        var start = null;
+        function step(ts) {
+          if (!start) start = ts;
+          var p = Math.min((ts - start) / dur, 1);
+          var eased = 1 - Math.pow(1 - p, 3);
+          el.textContent = Math.round(target * eased) + suffix;
+          if (p < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      }
+
+      function initViz() {
+        // CII 主数值
+        var cii = document.querySelector('.cii .val');
+        if (cii) countUp(cii, 7.8, 1200, '');
+        // 组件条
+        document.querySelectorAll('.comp .bar i').forEach(function (b, i) { animateBar(b, 200 + i * 120); });
+        // 组件条数值
+        document.querySelectorAll('.comp .n').forEach(function (n, i) {
+          if (reduced) return;
+          var v = parseInt(n.textContent, 10);
+          countUp(n, v, 900 + i * 120, '');
+        });
+        // 预测概率条
+        document.querySelectorAll('.mkt .mbar i').forEach(function (b, i) { animateBar(b, 300 + i * 100); });
+        // 概率数值（仅预测市场，避免误改行情价格）
+        document.querySelectorAll('.mkt:has(.mbar) .px').forEach(function (px, i) {
+          if (reduced) return;
+          var v = parseFloat(px.textContent);
+          if (isNaN(v)) return;
+          countUp(px, v, 800 + i * 100, '%');
+        });
+      }
+
+      /* ---- 图层联动：开关图层 -> 隐藏/显出对应热点 ---- */
+      var layers = document.querySelectorAll('.layer');
+      layers.forEach(function (ly) {
+        ly.setAttribute('role', 'switch');
+        ly.setAttribute('tabindex', '0');
+        function toggle() {
+          ly.classList.toggle('on');
+          ly.setAttribute('aria-checked', ly.classList.contains('on') ? 'true' : 'false');
+          var key = ly.getAttribute('data-layer');
+          var on = ly.classList.contains('on');
+          document.querySelectorAll('.hotspot[data-layer="' + key + '"]').forEach(function (h) {
+            h.classList.toggle('off', !on);
+          });
+        }
+        ly.setAttribute('aria-checked', ly.classList.contains('on') ? 'true' : 'false');
+        ly.addEventListener('click', toggle);
+        ly.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+        });
+      });
+
+      /* ---- 热点：点击即跳转国家简报（选中态由悬停/聚焦反馈呈现） ---- */
+
+      /* ---- 区域标签：切换激活态（视觉反馈） ---- */
+      var tabs = document.querySelectorAll('.tabs .tab');
+      tabs.forEach(function (t) {
+        t.setAttribute('aria-pressed', t.classList.contains('active') ? 'true' : 'false');
+        t.addEventListener('click', function () {
+          tabs.forEach(function (x) {
+            x.classList.toggle('active', x === t);
+            x.setAttribute('aria-pressed', x === t ? 'true' : 'false');
+          });
+        });
+      });
+
+      if (!reduced) {
+        setTimeout(initViz, 260);
+      }
+    })();
+  </script>
+</body>
+</html>

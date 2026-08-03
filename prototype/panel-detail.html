@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>天下观 · 面板详情</title>
+<link rel="stylesheet" href="ink-theme.css" />
+<style>
+  body { height: 100vh; overflow: hidden; display: flex; flex-direction: column; }
+  .page-head { flex: none; }
+  .head-nav { display: flex; align-items: center; gap: 14px; }
+  .back { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-dim); letter-spacing: 1px; }
+  .back:hover { color: var(--accent); }
+  .crumb { font-size: 12px; color: var(--text-muted); letter-spacing: 2px; }
+  .crumb b { color: var(--text); font-weight: 500; }
+
+  .tabs { padding: 0 22px; margin-top: 12px; }
+
+  .panel-detail { flex: 1; min-height: 0; padding: 16px 22px; display: grid; grid-template-columns: 1fr 340px; gap: 16px; overflow: hidden; }
+  .main-col { overflow-y: auto; display: flex; flex-direction: column; gap: 14px; padding-right: 4px; }
+  .side-col { overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+
+  .panel { flex: none; }
+  .panel-head { padding: 12px 16px 8px; }
+  .panel-head h3 { font-size: 17px; letter-spacing: 3px; }
+  .panel-head small { font-family: var(--font-body); font-size: 11px; color: var(--text-muted); letter-spacing: 1px; margin-left: 8px; }
+  .panel-body { padding: 14px 16px; }
+
+  /* 详情页各 tab 内容 */
+  .view { display: none; }
+  .view.active { display: block; }
+
+  /* CII 排行 */
+  .rank-row { display: flex; align-items: center; gap: 12px; padding: 9px 0; border-bottom: 1px dashed var(--border-subtle); }
+  .rank-row:last-child { border-bottom: none; }
+  .rank-no { width: 22px; height: 22px; flex: none; display: grid; place-items: center; font-family: var(--font-mono); font-size: 12px; color: var(--text-dim); border: 1px solid var(--border-subtle); }
+  .rank-row.top .rank-no { color: var(--critical); border-color: var(--critical); }
+  .rank-name { width: 120px; flex: none; font-size: 14px; color: var(--text-secondary); }
+  .rank-bar { flex: 1; height: 8px; background: rgba(255,255,255,.06); overflow: hidden; }
+  .rank-bar i { display: block; height: 100%; }
+  .rank-val { width: 40px; text-align: right; font-family: var(--font-mono); font-weight: 700; }
+
+  /* 市场表 */
+  .mkt-big { display: grid; grid-template-columns: repeat(3,1fr); gap: 12px; }
+  .mkt-card { border: 1px solid var(--border-subtle); background: var(--surface); padding: 14px; }
+  .mkt-card .nm { font-size: 12px; color: var(--text-muted); letter-spacing: 1px; }
+  .mkt-card .px { font-family: var(--font-mono); font-size: 24px; font-weight: 700; margin: 4px 0 2px; }
+  .mkt-card .chg { font-family: var(--font-mono); font-size: 13px; }
+  .up { color: var(--normal); } .dn { color: var(--critical); } .fl { color: var(--text-dim); }
+
+  /* 预测市场 */
+  .pm-row { padding: 9px 0; border-bottom: 1px dashed var(--border-subtle); }
+  .pm-row:last-child { border-bottom: none; }
+  .pm-top { display: flex; align-items: center; gap: 8px; }
+  .pm-q { font-size: 14px; color: var(--text-secondary); }
+  .pm-prob { margin-left: auto; font-family: var(--font-mono); font-weight: 700; }
+  .pm-bar { display: flex; height: 8px; margin-top: 6px; overflow: hidden; }
+  .pm-bar .yes { background: var(--normal); }
+  .pm-bar .no { background: var(--critical); }
+  .pm-vol { font-size: 11px; color: var(--text-faint); margin-top: 4px; }
+
+  /* 新闻全文 */
+  .article { border: 1px solid var(--border); background: var(--surface); padding: 20px 22px; }
+  .article h2 { font-family: var(--font-title); font-size: 22px; letter-spacing: 2px; line-height: 1.4; margin-bottom: 8px; }
+  .article .lead { font-size: 14px; color: var(--text-secondary); line-height: 1.8; }
+  .article .meta { font-size: 12px; color: var(--text-faint); margin-bottom: 14px; }
+  .article p { font-size: 14px; line-height: 1.9; color: var(--text-secondary); margin: 10px 0; }
+
+  .feed-src { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
+  .feed-item { display: flex; gap: 10px; padding: 10px 0; border-bottom: 1px dashed var(--border-subtle); }
+  .feed-item:last-child { border-bottom: none; }
+  .feed-item .t { flex: 1; font-size: 14px; color: var(--text-secondary); line-height: 1.6; }
+  .feed-item .tm { font-size: 11px; color: var(--text-faint); flex: none; font-family: var(--font-mono); }
+</style>
+</head>
+<body>
+  <header class="page-head" data-od-id="app-header">
+    <div class="head-nav">
+      <a class="back" href="main-dashboard.html">← 返回主界面</a>
+      <span class="seal">观</span>
+      <div>
+        <div class="brand-title" style="font-size:22px">天下观</div>
+        <div class="brand-sub">完整版 · 面板详情</div>
+      </div>
+      <span class="crumb">主界面 / <b>面板详情</b></span>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span class="dot live"></span>
+      <span style="font-size:11px;color:var(--text-muted);letter-spacing:1px">实时</span>
+      <span class="demo-note">演示数据 · 非实时</span>
+    </div>
+  </header>
+
+  <nav class="tabs" data-od-id="detail-tabs">
+    <button class="tab active" data-tab="news">实时新闻</button>
+    <button class="tab" data-tab="cii">国家不稳定</button>
+    <button class="tab" data-tab="risk">战略风险</button>
+    <button class="tab" data-tab="predict">预测市场</button>
+    <button class="tab" data-tab="markets">市场行情</button>
+  </nav>
+
+  <div class="panel-detail" data-od-id="panel-detail">
+    <!-- 主列 -->
+    <div class="main-col">
+      <div class="view active" id="view-news" data-od-id="view-news">
+        <article class="article">
+          <div class="meta">新华社 · 环球时讯 · 2026-08-03 09:12 · 【演示内容】</div>
+          <h2>多国就地区局势举行磋商 呼吁各方保持克制</h2>
+          <p class="lead">综合多方消息，多国代表近期就当前地区紧张局势展开密集磋商，呼吁各方通过对话协商解决分歧，维护地区和平稳定。</p>
+          <p>分析人士指出，各方当前在能源、贸易与安全议题上存在广泛分歧，短期内局势仍存不确定性。观察人士建议密切关注事态后续发展。</p>
+          <p>（本文为原型演示内容，非真实新闻稿件。）</p>
+        </article>
+        <div class="feed-src" style="margin-top:14px">相关新闻流 · 多源聚合</div>
+        <div class="panel">
+          <div class="panel-body">
+            <div class="feed-item"><div class="t"><span class="badge high" style="margin-right:8px">能源</span>国际油价震荡，OPEC 会议临近市场观望</div><span class="tm">08:47</span></div>
+            <div class="feed-item"><div class="t"><span class="badge elevated" style="margin-right:8px">市场</span>亚洲主要股指收盘涨跌互现，避险情绪升温</div><span class="tm">08:20</span></div>
+            <div class="feed-item"><div class="t"><span class="badge normal" style="margin-right:8px">科技</span>下一代 AI 芯片发布，算力竞争进入新阶段</div><span class="tm">07:58</span></div>
+            <div class="feed-item"><div class="t"><span class="badge neutral" style="margin-right:8px">地缘</span>海峡周边军机活动频次较昨日上升</div><span class="tm">07:31</span></div>
+            <div class="feed-item"><div class="t"><span class="badge low" style="margin-right:8px">基础设施</span>欧洲北海光缆修复完成，网络恢复</div><span class="tm">07:02</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-cii" data-od-id="view-cii">
+        <div class="panel">
+          <div class="panel-head"><h3>国家不稳定指数 <small>CII · Country Instability Index（演示）</small></h3></div>
+          <div class="panel-body">
+            <div class="rank-row top"><span class="rank-no">1</span><span class="rank-name">苏丹</span><div class="rank-bar"><i style="width:86%;background:var(--critical)"></i></div><span class="rank-val" style="color:var(--critical)">8.6</span></div>
+            <div class="rank-row top"><span class="rank-no">2</span><span class="rank-name">乌克兰</span><div class="rank-bar"><i style="width:78%;background:var(--critical)"></i></div><span class="rank-val" style="color:var(--critical)">7.8</span></div>
+            <div class="rank-row top"><span class="rank-no">3</span><span class="rank-name">缅甸</span><div class="rank-bar"><i style="width:69%;background:var(--high)"></i></div><span class="rank-val" style="color:var(--high)">6.9</span></div>
+            <div class="rank-row"><span class="rank-no">4</span><span class="rank-name">委内瑞拉</span><div class="rank-bar"><i style="width:62%;background:var(--high)"></i></div><span class="rank-val" style="color:var(--high)">6.2</span></div>
+            <div class="rank-row"><span class="rank-no">5</span><span class="rank-name">伊朗</span><div class="rank-bar"><i style="width:55%;background:var(--elevated)"></i></div><span class="rank-val" style="color:var(--elevated)">5.5</span></div>
+            <div class="rank-row"><span class="rank-no">6</span><span class="rank-name">尼日尔</span><div class="rank-bar"><i style="width:48%;background:var(--elevated)"></i></div><span class="rank-val" style="color:var(--elevated)">4.8</span></div>
+            <div class="rank-row"><span class="rank-no">7</span><span class="rank-name">海地</span><div class="rank-bar"><i style="width:41%;background:var(--elevated)"></i></div><span class="rank-val" style="color:var(--elevated)">4.1</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-risk" data-od-id="view-risk">
+        <div class="panel">
+          <div class="panel-head"><h3>战略风险总览 <small>Strategic Risk（演示）</small></h3></div>
+          <div class="panel-body">
+            <div class="item-head" style="margin-bottom:10px">
+              <span class="badge critical">高热：冲突</span>
+              <span class="badge high">升级：能源</span>
+              <span class="badge elevated">关注：供应链</span>
+              <span class="badge low">平稳：外太空</span>
+            </div>
+            <div class="item" style="border:none">
+              <div class="item-head"><span class="badge neutral">综合评估</span></div>
+              <div style="margin-top:6px;font-size:13px;color:var(--text-secondary)">当前全局风险等级 <span class="num" style="color:var(--high)">3 / 5</span>，较上周 <span class="num" style="color:var(--high)">+1</span> 级。风险主要集中在冲突与能源议题，供应链风险维持高位。</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-predict" data-od-id="view-predict">
+        <div class="panel">
+          <div class="panel-head"><h3>预测市场 <small>Polymarket（演示）</small></h3></div>
+          <div class="panel-body">
+            <div class="pm-row">
+              <div class="pm-top"><span class="pm-q">年内达成停火协议？</span><span class="pm-prob up">38%</span></div>
+              <div class="pm-bar"><div class="yes" style="width:38%"></div><div class="no" style="width:62%"></div></div>
+              <div class="pm-vol">成交量 $1.2M · 更新于 09:12</div>
+            </div>
+            <div class="pm-row">
+              <div class="pm-top"><span class="pm-q">本季度金价创历史新高？</span><span class="pm-prob up">61%</span></div>
+              <div class="pm-bar"><div class="yes" style="width:61%"></div><div class="no" style="width:39%"></div></div>
+              <div class="pm-vol">成交量 $840K · 更新于 08:55</div>
+            </div>
+            <div class="pm-row">
+              <div class="pm-top"><span class="pm-q">下月央行加息落地？</span><span class="pm-prob dn">24%</span></div>
+              <div class="pm-bar"><div class="yes" style="width:24%"></div><div class="no" style="width:76%"></div></div>
+              <div class="pm-vol">成交量 $510K · 更新于 08:40</div>
+            </div>
+            <div class="pm-row">
+              <div class="pm-top"><span class="pm-q">某大选结果符合预期？</span><span class="pm-prob up">52%</span></div>
+              <div class="pm-bar"><div class="yes" style="width:52%"></div><div class="no" style="width:48%"></div></div>
+              <div class="pm-vol">成交量 $1.9M · 更新于 08:12</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="view" id="view-markets" data-od-id="view-markets">
+        <div class="panel">
+          <div class="panel-head"><h3>市场行情 <small>Markets（演示）</small></h3></div>
+          <div class="panel-body">
+            <div class="mkt-big">
+              <div class="mkt-card"><div class="nm">沪指</div><div class="px up">3,241.5</div><div class="chg up">+0.42%</div></div>
+              <div class="mkt-card"><div class="nm">恒指</div><div class="px dn">17,820.2</div><div class="chg dn">-0.31%</div></div>
+              <div class="mkt-card"><div class="nm">纳斯达克</div><div class="px up">18,204.0</div><div class="chg up">+0.65%</div></div>
+              <div class="mkt-card"><div class="nm">布伦特原油</div><div class="px up">84.6</div><div class="chg up">+0.9%</div></div>
+              <div class="mkt-card"><div class="nm">黄金现货</div><div class="px up">2,412.0</div><div class="chg up">+0.5%</div></div>
+              <div class="mkt-card"><div class="nm">比特币</div><div class="px dn">58,120</div><div class="chg dn">-1.2%</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 侧列 -->
+    <div class="side-col" data-od-id="side-col">
+      <div class="panel">
+        <div class="panel-head"><h3>综合研判 <small>AI 摘要</small></h3></div>
+        <div class="panel-body">
+          <p style="font-size:13px;color:var(--text-secondary);line-height:1.8">当前全球聚焦冲突与能源两大主线，市场避险情绪偏高。建议关注红海航运、海峡局势及能源价格走势。</p>
+          <div class="item-head" style="margin-top:10px"><span class="badge elevated">提示</span><span class="badge neutral">演示</span></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>相关国家简报</h3></div>
+        <div class="panel-body">
+          <a class="badge critical" href="country-briefing.html" style="margin:2px">乌克兰</a>
+          <a class="badge high" href="country-briefing.html" style="margin:2px">伊朗</a>
+          <a class="badge elevated" href="country-briefing.html" style="margin:2px">台海</a>
+          <a class="badge high" href="country-briefing.html" style="margin:2px">缅甸</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  var tabs = document.querySelectorAll('.tab');
+  var views = document.querySelectorAll('.view');
+  tabs.forEach(function (tab) {
+    tab.addEventListener('click', function () {
+      tabs.forEach(function (t) { t.classList.remove('active'); });
+      tab.classList.add('active');
+      views.forEach(function (v) { v.classList.remove('active'); });
+      var v = document.getElementById('view-' + tab.dataset.tab);
+      if (v) v.classList.add('active');
+    });
+  });
+</script>
+</body>
+</html>

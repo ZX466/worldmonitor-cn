@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>天下观 · 应用原型总览</title>
+<link rel="stylesheet" href="ink-theme.css" />
+<style>
+  body { min-height: 100vh; display: flex; flex-direction: column; }
+  .page-head { flex: none; }
+  .hero { flex: 1; max-width: 980px; margin: 0 auto; padding: 48px 24px; width: 100%; }
+  .hero h1 { font-family: var(--font-title); font-size: 40px; letter-spacing: 6px; color: var(--text); margin-bottom: 6px; }
+  .hero .sub { font-size: 14px; color: var(--text-muted); letter-spacing: 2px; margin-bottom: 32px; }
+  .hero .tagline { font-size: 15px; color: var(--text-secondary); max-width: 60ch; line-height: 1.9; margin-bottom: 36px; }
+
+  .cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+  .card { display: block; border: 1px solid var(--border); background: var(--surface); padding: 22px; position: relative; transition: all .2s; }
+  .card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px;
+    background: linear-gradient(90deg, transparent, var(--border) 20%, var(--border-strong) 50%, var(--border) 80%, transparent); }
+  .card:hover { border-color: var(--border-strong); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(139,58,58,.25); }
+  .card .no { font-family: var(--font-mono); font-size: 12px; color: var(--accent); letter-spacing: 2px; }
+  .card h3 { font-family: var(--font-title); font-size: 22px; letter-spacing: 3px; margin: 8px 0 10px; color: var(--text); }
+  .card p { font-size: 13px; color: var(--text-muted); line-height: 1.7; }
+  .card .go { margin-top: 16px; font-size: 13px; color: var(--accent); letter-spacing: 1px; }
+
+  .foot { border-top: 1px solid var(--border); padding: 16px 24px; display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--text-faint); }
+  .foot .demo { display: inline-flex; align-items: center; gap: 6px; }
+  @media (max-width: 800px) { .cards { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+  <header class="page-head" data-od-id="app-header">
+    <div style="display:flex;align-items:center;gap:12px">
+      <span class="seal">观</span>
+      <div>
+        <div class="brand-title">天下观</div>
+        <div class="brand-sub">全球态势感知平台 · 完整版</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:12px">
+      <span class="variant-tag" style="font-size:11px;color:var(--accent-gold);letter-spacing:2px;border:1px solid var(--accent-gold);padding:2px 8px">完整版 · 全球情报</span>
+      <span class="demo-note">演示数据 · 非实时</span>
+    </div>
+  </header>
+
+  <main class="hero" data-od-id="hero">
+    <h1>天下观 · 应用原型</h1>
+    <div class="sub">WORLD MONITOR · 完整版 · 分析原型</div>
+    <p class="tagline">面向国际形势分析师、政策研究者与全球事务爱好者的实时情报原型。三大屏幕覆盖「全局总览 → 面板下钻 → 国家简报」的完整分析链路，视觉继承项目现有中国风体系——墨色为底、宣纸为字、朱砂点睛。</p>
+
+    <div class="cards" data-od-id="screen-cards">
+      <a class="card" href="main-dashboard.html" data-od-id="card-dashboard">
+        <div class="no">01 / 主界面</div>
+        <h3>全局态势总览</h3>
+        <p>寰宇山河图叠加冲突、基地、热点、灾害等图层，右侧实时面板聚合新闻、情报、不稳定指数与市场行情。地图图层可逐项开关。</p>
+        <div class="go">进入主界面 →</div>
+      </a>
+      <a class="card" href="panel-detail.html" data-od-id="card-panel">
+        <div class="no">02 / 面板详情</div>
+        <h3>面板下钻详情</h3>
+        <p>实时新闻、国家不稳定指数、战略风险、预测市场与市场行情五大面板的完整视图，标签页切换，海报式数据呈现。</p>
+        <div class="go">进入面板详情 →</div>
+      </a>
+      <a class="card" href="country-briefing.html" data-od-id="card-country">
+        <div class="no">03 / 国家简报</div>
+        <h3>国家单体简报</h3>
+        <p>以乌克兰为例的国家纵深研判：不稳定指数、影响信号、军事态势、基础设施、能源经济与 AI 综合评估一屏尽览。</p>
+        <div class="go">进入国家简报 →</div>
+      </a>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <span>天下观 · 让世界更透明</span>
+    <span class="demo"><span class="dot live"></span>三屏原型 · 共享墨色主题 ink-theme.css · 地图资源 assets/world-map-ink.svg</span>
+  </footer>
+</body>
+</html>
