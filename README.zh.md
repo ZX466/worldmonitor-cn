@@ -305,6 +305,7 @@ worldmonitor/
 ├── public/
 │   ├── map-styles/             # 地图样式文件
 │   └── data/                   # 静态数据文件
+├── prototype/                  # 水墨风 UI 设计原型（4 屏 + 主题提炼）
 ├── tests/                      # 测试文件
 ├── vite.config.ts              # Vite 配置
 ├── package.json                # 项目依赖
@@ -384,7 +385,7 @@ npm run build:happy
 | 网络环境适配 | 所有被墙服务已替换为国内可访问替代 |
 | 国内新闻源 | 设置 `VITE_USE_CHINA_FEEDS=true` 自动切换国内 RSS 源 |
 | 国内直播源 | 设置 `VITE_USE_CHINA_LIVE=true` 自动切换 CCTV 等国内直播 |
-| 中国风主题 | 符合国内用户审美 |
+| 中国风主题 | 水墨呼吸感（地图 ink-breathe + 面板浮现动效） |
 | 天地图支持 | 国内可访问的地图服务 |
 | 安全加固 | XSS 防护、API Key 保护、.env 文件忽略 |
 
@@ -513,6 +514,11 @@ npm run dev:happy
 - ✅ `throttle` 函数修复（添加尾部执行）
 - ✅ `types/index.ts` 拆分为 16 个领域模块
 - ✅ YouTube 直播检测可靠性改进（重试、SWR 缓存、错误提示）
+
+**设计与主题**
+- ✅ 入库 `prototype/` 水墨风设计原型（4 屏 + `ink-theme.css` 提炼）
+- ✅ 应用 ink-breathe（地图）+ panel-rise（面板）动效到 `chinese-theme.css`
+- ✅ 遵守 `prefers-reduced-motion` 偏好
 
 [查看完整更新日志](CHANGELOG.md)
 

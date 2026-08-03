@@ -299,6 +299,7 @@ worldmonitor/
 ├── public/
 │   ├── map-styles/             # Map style files
 │   └── data/                   # Static data
+├── prototype/                  # Ink-wash UI design prototype (4 screens + theme extract)
 ├── tests/                      # Tests
 ├── vite.config.ts              # Vite config
 ├── package.json                # Dependencies
@@ -378,7 +379,7 @@ The project is deeply optimized for China users:
 | Network adaptation | Blocked services replaced with accessible alternatives |
 | China news sources | Set `VITE_USE_CHINA_FEEDS=true` to switch to domestic RSS |
 | China live sources | Set `VITE_USE_CHINA_LIVE=true` to switch to CCTV etc. |
-| China-friendly theme | Aesthetic for domestic users |
+| China-friendly theme | Ink-wash aesthetic with ink-breathe & panel-rise animations |
 | Tianditu support | Map service accessible in China |
 | Security hardening | XSS protection, API key protection, .env ignored |
 
@@ -506,6 +507,11 @@ The project supports responsive layout and is accessible on mobile. For the best
 - ✅ Fixed `throttle` (added trailing call)
 - ✅ Split `types/index.ts` into 16 domain modules
 - ✅ YouTube live detection reliability (retry, SWR cache, error hints)
+
+**Design & theme**
+- ✅ Added `prototype/` - ink-wash UI design reference (4 screens + `ink-theme.css` extract)
+- ✅ Applied ink-breathe (map) + panel-rise (panel) animations to `chinese-theme.css`
+- ✅ Respects `prefers-reduced-motion`
 
 [Full changelog](CHANGELOG.md)
 
