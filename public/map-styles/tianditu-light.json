@@ -1,0 +1,42 @@
+{
+  "version": 8,
+  "name": "Tianditu Light",
+  "metadata": {
+    "owner": "Tianditu",
+    "description": "天地图瓦片服务 - 浅色主题 (矢量底图+注记)"
+  },
+  "sources": {
+    "tianditu-vec": {
+      "type": "raster",
+      "tiles": [
+        "/api/tianditu-tile?layer=vec&z={z}&x={x}&y={y}"
+      ],
+      "tileSize": 256,
+      "attribution": "© 天地图"
+    },
+    "tianditu-cva": {
+      "type": "raster",
+      "tiles": [
+        "/api/tianditu-tile?layer=cva&z={z}&x={x}&y={y}"
+      ],
+      "tileSize": 256
+    }
+  },
+  "layers": [
+    {
+      "id": "tianditu-vec-layer",
+      "type": "raster",
+      "source": "tianditu-vec",
+      "minzoom": 0,
+      "maxzoom": 18
+    },
+    {
+      "id": "tianditu-cva-layer",
+      "type": "raster",
+      "source": "tianditu-cva",
+      "minzoom": 0,
+      "maxzoom": 18
+    }
+  ],
+  "glyphs": "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf"
+}

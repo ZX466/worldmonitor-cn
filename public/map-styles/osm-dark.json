@@ -1,0 +1,33 @@
+{
+  "version": 8,
+  "name": "OpenStreetMap Dark",
+  "metadata": {
+    "owner": "OpenStreetMap",
+    "description": "OpenStreetMap 瓦片服务 - 深色主题"
+  },
+  "sources": {
+    "osm-dark": {
+      "type": "raster",
+      "tiles": [
+        "/api/map-tiles?url=tile.openstreetmap.org/{z}/{x}/{y}.png"
+      ],
+      "tileSize": 256,
+      "attribution": "© OpenStreetMap contributors"
+    }
+  },
+  "layers": [
+    {
+      "id": "osm-dark-layer",
+      "type": "raster",
+      "source": "osm-dark",
+      "minzoom": 0,
+      "maxzoom": 19
+    }
+  ],
+  "glyphs": "https://demotiles.maplibre.org/font/{fontstack}/{range}.pbf",
+  "light": {
+    "anchor": "viewport",
+    "color": "white",
+    "intensity": 0.8
+  }
+}

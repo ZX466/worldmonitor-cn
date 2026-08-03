@@ -1,0 +1,19 @@
+import { isAllowedOrigin } from './_origins.js'
+
+export function getCorsHeaders(req, methods = 'GET, OPTIONS') {
+  const origin = req.headers.get('origin') || ''
+  const allowOrigin = isAllowedOrigin(origin) ? origin : 'https://worldmonitor.app'
+  return {
+    'Access-Control-Allow-Origin': allowOrigin,
+    'Access-Control-Allow-Methods': methods,
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-WorldMonitor-Key',
+    'Access-Control-Max-Age': '86400',
+    Vary: 'Origin',
+  }
+}
+
+export function isDisallowedOrigin(req) {
+  const origin = req.headers.get('origin')
+  if (!origin) return false
+  return !isAllowedOrigin(origin)
+}

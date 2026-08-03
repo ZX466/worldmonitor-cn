@@ -1,0 +1,40 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+
+# Environment files with secrets
+.env.local
+.env.production
+.env.hybrid
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+npm-debug.log*
+
+# Test
+coverage/
+
+# Generated
+src/generated/
+
+# Misc
+*.tgz
+.cache/
+
+# WSL2 专用工具目录 (规则8: 仅 WSL2 需要, 不进 git 避免污染 Windows 端)
+.claude/
+.codex/
+.ua/
+.codebase-memory/
