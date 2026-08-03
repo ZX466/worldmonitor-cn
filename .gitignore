@@ -38,3 +38,6 @@ src/generated/
 .codex/
 .ua/
 .codebase-memory/
+
+# Windows 专用工具目录 (规则8: 仅 Windows 需要, 不进 git, 靠 cp 同步)
+.agents/
