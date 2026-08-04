@@ -24,6 +24,8 @@ export interface PlayerContext {
   desktopEmbedRenderToken: number
   hlsFailureCooldown: Map<string, number>
   readonly HLS_COOLDOWN_MS: number
+  /** 备份源进度（按频道 id），实例级隔离——不写 channel 共享对象 */
+  hlsBackupIndex: Map<string, number>
 }
 
 export interface PlayerCallbacks {
@@ -69,7 +71,7 @@ export function attachHlsJs(
     hls.destroy()
     cb.setHlsInstance(null)
     cb.setNativeVideo(null)
-    if (!isChina) { ctx.hlsFailureCooldown.set(channel.id, Date.now()); channel.hlsUrl = undefined }
+    if (!isChina) { ctx.hlsFailureCooldown.set(channel.id, Date.now()) }
     if (ctx.activeChannel.id === channel.id) {
       if (isChina) cb.showOfflineMessage(channel)
       else { cb.ensurePlayerContainer(); cb.initializePlayer() }
@@ -86,7 +88,7 @@ export function attachNativeSrc(
     if (isChina && tryNextBackupUrl(channel, ctx, cb)) return
     console.warn("[LiveNews] HLS error:", video.error?.code, channel.id)
     video.pause(); video.removeAttribute("src"); cb.setNativeVideo(null)
-    if (!isChina) { ctx.hlsFailureCooldown.set(channel.id, Date.now()); channel.hlsUrl = undefined }
+    if (!isChina) { ctx.hlsFailureCooldown.set(channel.id, Date.now()) }
     if (ctx.activeChannel.id === channel.id) {
       if (isChina) cb.showOfflineMessage(channel)
       else { cb.ensurePlayerContainer(); cb.initializePlayer() }
@@ -128,10 +130,10 @@ export function mountVideo(
 export function tryNextBackupUrl(channel: LiveChannel, ctx: PlayerContext, cb: PlayerCallbacks): boolean {
   const backups = channel.backupUrls
   if (!backups || backups.length === 0) return false
-  const idx = channel.currentSourceIndex ?? 0
-  if (idx >= backups.length) { channel.currentSourceIndex = 0; return false }
+  const idx = ctx.hlsBackupIndex.get(channel.id) ?? 0
+  if (idx >= backups.length) { ctx.hlsBackupIndex.set(channel.id, 0); return false }
   console.log("[LiveNews] Trying backup " + (idx + 1) + "/" + backups.length + " for " + channel.name)
-  channel.currentSourceIndex = idx + 1
+  ctx.hlsBackupIndex.set(channel.id, idx + 1)
   const backupUrl = backups[idx]
   if (!backupUrl) return false
   if (ctx.hlsInstance) { ctx.hlsInstance.destroy(); cb.setHlsInstance(null) }
@@ -166,7 +168,7 @@ export function renderDesktopEmbedAsync(force: boolean, ctx: PlayerContext, cb: 
   const quality = getStreamQuality()
   const params = new URLSearchParams({ videoId, autoplay: ctx.isPlaying ? "1" : "0", mute: ctx.isMuted ? "1" : "0" })
   if (quality !== "auto") params.set("vq", quality)
-  const embedUrl = "http://localhost:" + getLocalApiPort() + "/api/youtube-embed?" + params.toString()
+  const embedUrl = "http://localhost:" + getLocalApiPort() + "/api/youtube/embed?" + params.toString()
   if (renderToken !== ctx.desktopEmbedRenderToken) return
   const iframe = document.createElement("iframe")
   iframe.className = "live-news-embed-frame"

@@ -53,6 +53,8 @@ export class LiveNewsPanel extends Panel {
   private nativeVideoElement: HTMLVideoElement | null = null
   private hlsInstance: Hls | null = null
   private hlsFailureCooldown = new Map<string, number>()
+  private hlsBackupIndex = new Map<string, number>()
+  private switchSeq = 0
   private readonly HLS_COOLDOWN_MS = 5 * 60 * 1000
   private deferredInit = false
   private lazyObserver: IntersectionObserver | null = null
@@ -75,6 +77,7 @@ export class LiveNewsPanel extends Panel {
       desktopEmbedRenderToken: this.desktopEmbedRenderToken,
       hlsFailureCooldown: this.hlsFailureCooldown,
       HLS_COOLDOWN_MS: this.HLS_COOLDOWN_MS,
+      hlsBackupIndex: this.hlsBackupIndex,
     }
   }
 
@@ -421,16 +424,20 @@ export class LiveNewsPanel extends Panel {
 
   private async switchChannel(channel: LiveChannel): Promise<void> {
     if (channel.id === this.activeChannel.id) return
-    this.activeChannel = channel; channel.currentSourceIndex = 0
+    // 重入守卫: 每次切台递增序号, 旧续段在 await 后自检被取代则直接返回
+    const seq = ++this.switchSeq
+    this.activeChannel = channel; this.hlsBackupIndex.delete(channel.id)
     this.channelSwitcher?.querySelectorAll(".live-channel-btn").forEach((btn) => {
       const btnEl = btn as HTMLElement; btnEl.classList.toggle("active", btnEl.dataset.channelId === channel.id)
       if (btnEl.dataset.channelId === channel.id) btnEl.classList.add("loading")
     })
     await this.resolveChannelVideo(channel)
+    if (seq !== this.switchSeq) return
     this.channelSwitcher?.querySelectorAll(".live-channel-btn").forEach((btn) => {
       const btnEl = btn as HTMLElement; btnEl.classList.remove("loading")
       if (btnEl.dataset.channelId === channel.id && !channel.videoId) btnEl.classList.add("offline")
     })
+    if (seq !== this.switchSeq) return
     if (this.getDirectHlsUrl(channel.id) || this.getProxiedHlsUrl(channel.id)) { this.renderNativeHlsPlayer(); return }
     if (channel.hlsUrl) { this.renderChinaHlsPlayer(channel.hlsUrl); return }
     if (!channel.videoId || !YOUTUBE_ID_RE.test(channel.videoId)) { this.showOfflineMessage(channel); return }
@@ -445,7 +452,7 @@ export class LiveNewsPanel extends Panel {
     const icon = document.createElement("div"); icon.className = "offline-icon"; icon.textContent = "📺"
     const text = document.createElement("div"); text.className = "offline-text"; text.textContent = t("components.liveNews.notLive", { name: channel.name })
     const btn = document.createElement("button"); btn.className = "offline-retry"; btn.textContent = t("common.retry")
-    btn.addEventListener("click", () => { this.content.closest(".panel")?.querySelector(".live-channel-btn.active")?.dispatchEvent(new Event("click")) })
+    btn.addEventListener("click", () => { this.ensurePlayerContainer(); if (this.useDesktopEmbedProxy) renderDesktopEmbedAsync(true, this.playerCtx, this.playerCb); else void this.initializePlayer() })
     wrapper.append(icon, text, btn); this.content.replaceChildren(wrapper)
   }
 

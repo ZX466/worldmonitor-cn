@@ -323,8 +323,8 @@ const INTERNATIONAL_VARIANT_FEEDS: Record<string, Record<string, ServerFeed[]>> 
 const CHINA_VARIANT_FEEDS: Record<string, Record<string, ServerFeed[]>> = {
   full: {
     politics: [
-      { name: '新华社', url: 'http://www.xinhuanet.com/politics/news_politics.xml', lang: 'zh-CN' },
-      { name: '人民日报', url: 'http://www.people.com.cn/rss/politics.xml', lang: 'zh-CN' },
+      { name: '新华社', url: 'https://www.xinhuanet.com/politics/news_politics.xml', lang: 'zh-CN' },
+      { name: '人民日报', url: 'https://www.people.com.cn/rss/politics.xml', lang: 'zh-CN' },
       { name: '央视新闻', url: 'https://news.cctv.com/data/news.json', lang: 'zh-CN' },
       { name: '澎湃新闻', url: 'https://www.thepaper.cn/rss/politics.xml', lang: 'zh-CN' },
       { name: '观察者网', url: 'https://rsshub.app/guancha/headline', lang: 'zh-CN' },
@@ -332,7 +332,7 @@ const CHINA_VARIANT_FEEDS: Record<string, Record<string, ServerFeed[]>> = {
     finance: [
       { name: '财新网', url: 'https://rsshub.app/caixin/finance', lang: 'zh-CN' },
       { name: '第一财经', url: 'https://rsshub.app/yicai/brief', lang: 'zh-CN' },
-      { name: '证券时报', url: 'http://www.stcn.com/rss/rss_news.xml', lang: 'zh-CN' },
+      { name: '证券时报', url: 'https://www.stcn.com/rss/rss_news.xml', lang: 'zh-CN' },
     ],
     tech: [
       { name: '36氪', url: 'https://rsshub.app/36kr/newsflashes', lang: 'zh-CN' },
@@ -356,12 +356,12 @@ const CHINA_VARIANT_FEEDS: Record<string, Record<string, ServerFeed[]>> = {
     markets: [
       { name: '财新网', url: 'https://rsshub.app/caixin/finance', lang: 'zh-CN' },
       { name: '第一财经', url: 'https://rsshub.app/yicai/brief', lang: 'zh-CN' },
-      { name: '证券时报', url: 'http://www.stcn.com/rss/rss_news.xml', lang: 'zh-CN' },
+      { name: '证券时报', url: 'https://www.stcn.com/rss/rss_news.xml', lang: 'zh-CN' },
     ],
   },
   happy: {
     positive: [
-      { name: '新华社', url: 'http://www.xinhuanet.com/politics/news_politics.xml', lang: 'zh-CN' },
+      { name: '新华社', url: 'https://www.xinhuanet.com/politics/news_politics.xml', lang: 'zh-CN' },
     ],
   },
 }

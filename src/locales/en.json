@@ -1548,6 +1548,13 @@
       "regionMiddleEast": "Middle East",
       "regionAfrica": "Africa",
       "regionOceania": "Oceania",
+      "regionChina": "All China",
+      "regionCctv": "CCTV",
+      "regionSatellite": "Satellite",
+      "regionNews": "News 24/7",
+      "regionFinance": "Finance",
+      "regionTech": "Science & Edu",
+      "regionEntertainment": "Entertainment",
       "invalidHandle": "Enter a valid YouTube handle (e.g. @ChannelName)",
       "channelNotFound": "YouTube channel not found",
       "verifying": "Verifying…"

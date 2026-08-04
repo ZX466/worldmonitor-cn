@@ -2,6 +2,8 @@
 // Fetches Telegram Early Signals from the Railway relay (stateful MTProto lives there).
 
 import { getCorsHeaders, isDisallowedOrigin } from './_cors.js'
+import { validateApiKey } from './_api-key.js'
+import { checkRateLimit } from './_rate-limit.js'
 
 export const config = { runtime: 'edge' }
 
@@ -29,6 +31,24 @@ export default async function handler(req) {
     })
   }
 
+  if (req.method !== 'GET') {
+    return new Response(JSON.stringify({ error: 'Method not allowed' }), {
+      status: 405,
+      headers: { 'Content-Type': 'application/json', ...cors },
+    })
+  }
+
+  const keyCheck = validateApiKey(req)
+  if (keyCheck.required && !keyCheck.valid) {
+    return new Response(JSON.stringify({ error: keyCheck.error }), {
+      status: 401,
+      headers: { 'Content-Type': 'application/json', ...cors },
+    })
+  }
+
+  const rateLimitResponse = await checkRateLimit(req, cors)
+  if (rateLimitResponse) return rateLimitResponse
+
   let relay = process.env.WS_RELAY_URL
   if (!relay) {
     return new Response(JSON.stringify({ error: 'WS_RELAY_URL not configured' }), {
@@ -49,6 +69,21 @@ export default async function handler(req) {
   )
   const topic = (url.searchParams.get('topic') || '').trim()
   const channel = (url.searchParams.get('channel') || '').trim()
+
+  // 审查: 参数未校验即拼入 relay URL 可注入任意查询段/路径。
+  // channel 只允许 Telegram 用户名字符集；topic 只允许安全子集。
+  if (channel && !/^[A-Za-z0-9_]{1,64}$/.test(channel)) {
+    return new Response(JSON.stringify({ error: 'Invalid channel parameter' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json', ...cors },
+    })
+  }
+  if (topic && !/^[A-Za-z0-9_-]{1,32}$/.test(topic)) {
+    return new Response(JSON.stringify({ error: 'Invalid topic parameter' }), {
+      status: 400,
+      headers: { 'Content-Type': 'application/json', ...cors },
+    })
+  }
 
   const relayUrl = new URL('/telegram/feed', relay)
   relayUrl.searchParams.set('limit', String(limit))

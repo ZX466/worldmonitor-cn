@@ -213,6 +213,8 @@ export class LiveWebcamsPanel extends Panel {
   private activeFeed: WebcamFeed = WEBCAM_FEEDS[0]!
   private toolbar: HTMLElement | null = null
   private iframes: HTMLIFrameElement[] = []
+  private pendingTimeouts: ReturnType<typeof setTimeout>[] = []
+  private qualityUnsubscribe: (() => void) | null = null
   private observer: IntersectionObserver | null = null
   private isVisible = false
   private idleTimeout: ReturnType<typeof setTimeout> | null = null
@@ -229,7 +231,7 @@ export class LiveWebcamsPanel extends Panel {
     this.createToolbar()
     this.setupIntersectionObserver()
     this.setupIdleDetection()
-    subscribeStreamQualityChange(() => this.render())
+    this.qualityUnsubscribe = subscribeStreamQualityChange(() => this.render())
     this.render()
     document.addEventListener('keydown', this.boundFullscreenEscHandler)
   }
@@ -365,7 +367,7 @@ export class LiveWebcamsPanel extends Panel {
       // The sidecar serves the embed from http://127.0.0.1:PORT which YouTube accepts.
       const params = new URLSearchParams({ videoId, autoplay: '1', mute: '1' })
       if (quality !== 'auto') params.set('vq', quality)
-      return `http://localhost:${getLocalApiPort()}/api/youtube-embed?${params.toString()}`
+      return `http://localhost:${getLocalApiPort()}/api/youtube/embed?${params.toString()}`
     }
     const vq = quality !== 'auto' ? `&vq=${quality}` : ''
     return `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&mute=1&controls=0&modestbranding=1&playsinline=1&rel=0${vq}`
@@ -381,7 +383,7 @@ export class LiveWebcamsPanel extends Panel {
     if (!isDesktopRuntime()) {
       iframe.allowFullscreen = true
       iframe.setAttribute('loading', 'lazy')
-      iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-presentation')
+      iframe.setAttribute('sandbox', 'allow-scripts allow-presentation')
     }
     return iframe
   }
@@ -424,7 +426,7 @@ export class LiveWebcamsPanel extends Panel {
         // to YouTube iframe so users click play directly. Add expand button.
         const expandBtn = document.createElement('button')
         expandBtn.className = 'webcam-expand-btn'
-        expandBtn.title = t('webcams.expand') || 'Expand'
+        expandBtn.title = t('components.webcams.expand') || 'Expand'
         expandBtn.innerHTML =
           '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>'
         expandBtn.addEventListener('click', (e) => {
@@ -447,12 +449,13 @@ export class LiveWebcamsPanel extends Panel {
 
       if (desktop && i > 0) {
         // Stagger iframe creation on desktop — WKWebView throttles concurrent autoplay.
-        setTimeout(() => {
+        const timer = setTimeout(() => {
           if (!this.isVisible || this.isIdle) return
           const iframe = this.createIframe(feed)
           cell.insertBefore(iframe, label)
           this.iframes.push(iframe)
         }, i * 800)
+        this.pendingTimeouts.push(timer)
       } else {
         const iframe = this.createIframe(feed)
         cell.insertBefore(iframe, label)
@@ -501,6 +504,9 @@ export class LiveWebcamsPanel extends Panel {
   }
 
   private destroyIframes(): void {
+    // 清理未触发的延时 iframe 定时器, 防销毁后仍在创建孤儿 iframe
+    for (const timer of this.pendingTimeouts) clearTimeout(timer)
+    this.pendingTimeouts = []
     this.iframes.forEach((iframe) => {
       iframe.src = 'about:blank'
       iframe.remove()
@@ -568,6 +574,10 @@ export class LiveWebcamsPanel extends Panel {
     if (this.idleTimeout) {
       clearTimeout(this.idleTimeout)
       this.idleTimeout = null
+    }
+    if (this.qualityUnsubscribe) {
+      this.qualityUnsubscribe()
+      this.qualityUnsubscribe = null
     }
     document.removeEventListener('visibilitychange', this.boundVisibilityHandler)
     document.removeEventListener('keydown', this.boundFullscreenEscHandler)

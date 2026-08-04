@@ -23,8 +23,8 @@ export function getCacheKey(
   variant: string = 'full',
   lang: string = 'en',
 ): string {
-  const sorted = headlines.slice(0, 5).sort().join('|')
-  const geoHash = geoContext ? ':g' + hashString(geoContext).slice(0, 6) : ''
+  const sorted = deduplicateHeadlines(headlines).sort().join('|')
+  const geoHash = geoContext ? ':g' + hashString(geoContext).slice(0, 12) : ''
   const hash = hashString(`${mode}:${sorted}`)
   const normalizedVariant = typeof variant === 'string' && variant ? variant.toLowerCase() : 'full'
   const normalizedLang = typeof lang === 'string' && lang ? lang.toLowerCase() : 'en'
@@ -42,7 +42,8 @@ export function getCacheKey(
 // ========================================================================
 
 // @ts-ignore -- plain JS module, no .d.mts needed for this pure function
-export { deduplicateHeadlines } from './dedup.mjs'
+import { deduplicateHeadlines } from './dedup.mjs'
+export { deduplicateHeadlines }
 
 // ========================================================================
 // SummarizeArticle: Full prompt builder (ported from _summarize-handler.js)

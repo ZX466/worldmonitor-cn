@@ -14,8 +14,14 @@ import { ingestHeadlines } from './trending-keywords'
 const FEED_COOLDOWN_MS = 5 * 60 * 1000
 const MAX_FAILURES = 2
 const MAX_CACHE_ENTRIES = 100
+const MAX_FEED_FAILURE_ENTRIES = 500
 const FEED_SCOPE_SEPARATOR = '::'
-const feedFailures = new Map<string, { count: number; cooldownUntil: number }>()
+interface FeedFailureState {
+  count: number
+  cooldownUntil: number
+  lastAttempt: number
+}
+const feedFailures = new Map<string, FeedFailureState>()
 const feedCache = new Map<string, { items: NewsItem[]; timestamp: number }>()
 const CACHE_TTL = 30 * 60 * 1000
 
@@ -90,6 +96,17 @@ function cleanupCaches(): void {
       feedCache.delete(key)
     }
   }
+
+  // 全局上限: 超出 500 条按 lastAttempt 从旧到新淘汰 (LRU 近似)
+  if (feedFailures.size > MAX_FEED_FAILURE_ENTRIES) {
+    const entries = Array.from(feedFailures.entries()).sort(
+      (a, b) => a[1].lastAttempt - b[1].lastAttempt,
+    )
+    const toRemove = entries.slice(0, entries.length - MAX_FEED_FAILURE_ENTRIES)
+    for (const [key] of toRemove) {
+      feedFailures.delete(key)
+    }
+  }
 }
 
 function isFeedOnCooldown(feedScope: string): boolean {
@@ -101,8 +118,9 @@ function isFeedOnCooldown(feedScope: string): boolean {
 }
 
 function recordFeedFailure(feedScope: string): void {
-  const state = feedFailures.get(feedScope) || { count: 0, cooldownUntil: 0 }
+  const state = feedFailures.get(feedScope) || { count: 0, cooldownUntil: 0, lastAttempt: 0 }
   state.count++
+  state.lastAttempt = Date.now()
   if (state.count >= MAX_FAILURES) {
     state.cooldownUntil = Date.now() + FEED_COOLDOWN_MS
     const { feedName, lang } = parseFeedScope(feedScope)

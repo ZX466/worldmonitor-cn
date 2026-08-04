@@ -9,7 +9,7 @@ import type {
 import { cachedFetchJson } from '../../../_shared/redis'
 import { CHROME_UA } from '../../../_shared/constants'
 import { VARIANT_FEEDS, INTEL_SOURCES, type ServerFeed } from './_feeds'
-import { classifyByKeyword, type ThreatLevel } from './_classifier'
+import { classifyByKeyword, CLASSIFIER_VERSION, type ThreatLevel } from './_classifier'
 
 const VALID_VARIANTS = new Set(['full', 'tech', 'finance', 'happy'])
 const fallbackDigestCache = new Map<string, { data: ListFeedDigestResponse; ts: number }>()
@@ -44,7 +44,7 @@ async function fetchAndParseRss(
   variant: string,
   signal: AbortSignal,
 ): Promise<ParsedItem[]> {
-  const cacheKey = `rss:feed:v1:${feed.url}`
+  const cacheKey = `rss:feed:v1:${CLASSIFIER_VERSION}:${feed.url}`
 
   try {
     const cached = await cachedFetchJson<ParsedItem[]>(cacheKey, 600, async () => {
@@ -186,7 +186,7 @@ export async function listFeedDigest(
   const variant = VALID_VARIANTS.has(req.variant) ? req.variant : 'full'
   const lang = req.lang || 'en'
 
-  const digestCacheKey = `news:digest:v1:${variant}:${lang}`
+  const digestCacheKey = `news:digest:v1:${CLASSIFIER_VERSION}:${variant}:${lang}`
 
   const fallbackKey = `${variant}:${lang}`
   try {

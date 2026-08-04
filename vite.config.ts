@@ -992,12 +992,22 @@ function hlsProxyPlugin(): Plugin {
     'global.cgtn.cicc.media.caton.cloud',
     'satellitepull.cnr.cn',
     'ali-m-l.cztv.com',
+    'ali-m-l.cztv.com:80',
     'ali-vl.cztv.com',
     'ali-xwl.cztv.com',
     'live.xinhua.net',
     'live.xinhuanet.com',
     'php.jdshipin.com',
+    'php.jdshipin.com:8880',
     'bp-resource-dfl.bestv.cn',
+    // 中国 IPTV 直连源（公网 IPv4，逐字面量收录——不恢复通配 IPv4 放行）
+    '112.27.235.94:8000',
+    '61.136.172.236:9901',
+    '124.116.183.146:9901',
+    '112.46.85.60:8009',
+    '36.32.174.67:60080',
+    '183.11.239.36:808',
+    'ls.qingting.fm',
   ]
   function isAllowed(host: string): boolean {
     // 审查 S-3: 不再放行任意 IPv4:port (原 IPV4_PORT_RE 可 SSRF 内网)
@@ -1130,6 +1140,7 @@ function hlsProxyPlugin(): Plugin {
 function mapTileProxyPlugin(): Plugin {
   const MAP_TILE_ALLOWED_DOMAINS = new Set([
     'basemaps.cartocdn.com',
+    'tile.openstreetmap.org',
     'a.tile.openstreetmap.org',
     'b.tile.openstreetmap.org',
     'c.tile.openstreetmap.org',

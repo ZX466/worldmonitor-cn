@@ -37,12 +37,15 @@ const xmlParser = new XMLParser({
 // ---------- Fetch ----------
 
 async function fetchArxivPapers(req: ListArxivPapersRequest): Promise<ArxivPaper[]> {
-  const category = req.category || 'cs.AI'
+  // 审查: category 白名单化 (arXiv 类别形如 cs.AI / math.OC), 非法值回退默认
+  const rawCategory = (req.category || 'cs.AI').trim()
+  const category = /^[a-z0-9-]+(\.[a-z0-9-]+)*$/.test(rawCategory) ? rawCategory : 'cs.AI'
   const pageSize = req.pageSize || 50
 
   let searchQuery: string
   if (req.query) {
-    searchQuery = `all:${req.query}+AND+cat:${category}`
+    // 审查: query 未编码直接拼入 URL 可注入 search_query 参数 (查询注入)
+    searchQuery = `all:${encodeURIComponent(req.query)}+AND+cat:${category}`
   } else {
     searchQuery = `cat:${category}`
   }

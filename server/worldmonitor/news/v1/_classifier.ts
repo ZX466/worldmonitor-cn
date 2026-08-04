@@ -1,5 +1,8 @@
 export type ThreatLevel = 'critical' | 'high' | 'medium' | 'low' | 'info'
 
+// 分类器规则版本: 修改下方案关键词/阈值时递增, 使依赖它的缓存键自动失效
+export const CLASSIFIER_VERSION = 'v1'
+
 export type EventCategory =
   | 'conflict'
   | 'protest'

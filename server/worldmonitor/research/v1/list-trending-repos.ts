@@ -21,8 +21,10 @@ const REDIS_CACHE_TTL = 3600 // 1 hr — daily trending data
 // ---------- Fetch ----------
 
 async function fetchTrendingRepos(req: ListTrendingReposRequest): Promise<GithubRepo[]> {
-  const language = req.language || 'python'
-  const period = req.period || 'daily'
+  // 审查: language/period 白名单化, 非法值回退默认 (防查询注入)
+  const rawLanguage = (req.language || 'python').trim()
+  const language = /^[a-z0-9#+-]+$/.test(rawLanguage) ? rawLanguage : 'python'
+  const period = req.period === 'weekly' || req.period === 'monthly' ? req.period : 'daily'
   const pageSize = req.pageSize || 50
 
   // Primary API

@@ -32,6 +32,8 @@ const DEFAULT_SETTINGS: AlertSettings = {
 }
 
 const dedupeMap = new Map<string, number>()
+const DEDUPE_PRUNE_INTERVAL_MS = 5 * 60 * 1000
+let dedupeTimer: ReturnType<typeof setInterval> | null = null
 let lastGlobalAlertMs = 0
 let lastGlobalAlertLevel: 'critical' | 'high' | null = null
 let storageListener: ((e: StorageEvent) => void) | null = null
@@ -200,12 +202,18 @@ export function initBreakingNewsAlerts(): void {
     }
   }
   window.addEventListener('storage', storageListener)
+  // 定期清理 dedupeMap, 避免长期无告警时条目无限累积
+  if (!dedupeTimer) dedupeTimer = setInterval(pruneDedupeMap, DEDUPE_PRUNE_INTERVAL_MS)
 }
 
 export function destroyBreakingNewsAlerts(): void {
   if (storageListener) {
     window.removeEventListener('storage', storageListener)
     storageListener = null
+  }
+  if (dedupeTimer) {
+    clearInterval(dedupeTimer)
+    dedupeTimer = null
   }
   dedupeMap.clear()
   cachedSettings = null

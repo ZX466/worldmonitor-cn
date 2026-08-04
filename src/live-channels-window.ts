@@ -106,7 +106,7 @@ export async function initLiveChannelsWindow(containerEl?: HTMLElement): Promise
   const mergedRegions = [...filteredRegions]
   if (USE_CHINA_LIVE) {
     const chinaAllIds = getAllOptionalChinaLiveChannels().map((c) => c.id)
-    mergedRegions.push({ key: 'china', labelKey: '全部中国', channelIds: chinaAllIds })
+    mergedRegions.push({ key: 'china', labelKey: 'components.liveNews.regionChina', channelIds: chinaAllIds })
     mergedRegions.push(...CHINA_CHANNEL_REGIONS)
   }
 

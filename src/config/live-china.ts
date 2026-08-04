@@ -462,119 +462,6 @@ export const ENTERTAINMENT_CHANNELS: ChinaLiveChannel[] = [
 // IPTV 源地址列表
 // ============================================
 
-/**
- * 国内IPTV源地址
- * China IPTV Source URLs
- *
- * 这些是常用的IPTV源，稳定性可能随时间变化
- */
-export const IPTV_SOURCES = {
-  /**
-   * 央视源 (阿里云CDN)
-   * CCTV Official Source
-   */
-  cctv: {
-    baseUrl: 'https://piccpndali.v.myalicdn.com/audio/',
-    channels: {
-      cctv1: 'cctv1_2.m3u8',
-      cctv2: 'cctv2_2.m3u8',
-      cctv4: 'cctv4_2.m3u8',
-      cctv5: 'cctv5_2.m3u8',
-      cctv5plus: 'cctv5plus_2.m3u8',
-      cctv13: 'cctv13_2.m3u8',
-      cctv9: 'cctv9_2.m3u8',
-      cctv10: 'cctv10_2.m3u8',
-    },
-  },
-
-  /**
-   * 公共源 (各地IPTV)
-   */
-  public: {
-    baseUrl: '',
-    channels: {
-      hunantv: 'https://124.116.183.146:9901/tsfile/live/0128_1.m3u8',
-      zjtv: 'https://ali-m-l.cztv.com/channels/lantian/channel001/1080p.m3u8',
-      jstv: 'https://112.27.235.94:8000/hls/32/index.m3u8',
-      dragon: 'https://36.32.174.67:60080/newlive/live/hls/24/live.m3u8',
-      btv: 'https://satellitepull.cnr.cn/live/wxbtv/playlist.m3u8',
-      sztv: 'https://112.27.235.94:8000/hls/33/index.m3u8',
-      gdtv: 'https://124.116.183.146:9901/tsfile/live/0125_1.m3u8',
-    },
-  },
-
-  /**
-   * CGTN源
-   */
-  cgtn: {
-    baseUrl: '',
-    channels: {
-      cgtn: 'https://0472.org/hls/cgtn.m3u8',
-      cgtn_backup: 'https://english-livetx.cgtn.com/hls/yypdyyctzb_hd.m3u8',
-    },
-  },
-
-  /**
-   * 自定义源（用户可自行添加）
-   * Custom Sources (User-defined)
-   */
-  custom: [] as string[],
-}
-
-// ============================================
-// 播放器配置
-// ============================================
-
-/**
- * 直播播放器配置
- * Live Player Configuration
- */
-export const CHINA_LIVE_PLAYER_CONFIG = {
-  /**
-   * 默认播放器类型
-   * Default Player Type
-   *
-   * - hls: 使用HLS.js播放m3u8
-   * - native: 使用浏览器原生HLS支持（Safari）
-   * - flv: 使用flv.js播放FLV流
-   */
-  defaultPlayerType: 'hls' as 'hls' | 'native' | 'flv',
-
-  /**
-   * HLS.js 配置
-   * HLS.js Configuration
-   */
-  hlsConfig: {
-    enableWorker: true,
-    lowLatencyMode: true,
-    backBufferLength: 90,
-    maxBufferLength: 30,
-    maxMaxBufferLength: 60,
-    startLevel: -1, // 自动选择清晰度
-    capLevelToPlayerSize: true,
-  },
-
-  /**
-   * 重连配置
-   * Reconnection Settings
-   */
-  reconnect: {
-    enabled: true,
-    maxAttempts: 3,
-    delayMs: 2000,
-  },
-
-  /**
-   * 错误处理
-   * Error Handling
-   */
-  errorHandling: {
-    fallbackToBackup: true, // 主源失败时切换备用源
-    showErrorMessage: true, // 显示错误信息
-    autoRetryDelay: 5000, // 自动重试延迟
-  },
-}
-
 // ============================================
 // 频道区域分组
 // ============================================
@@ -586,32 +473,32 @@ export const CHINA_LIVE_PLAYER_CONFIG = {
 export const CHINA_CHANNEL_REGIONS = [
   {
     key: 'cctv',
-    labelKey: '央视频道',
+    labelKey: 'components.liveNews.regionCctv',
     channelIds: CCTV_CHANNELS.map((c) => c.id),
   },
   {
     key: 'satellite',
-    labelKey: '卫视频道',
+    labelKey: 'components.liveNews.regionSatellite',
     channelIds: SATELLITE_CHANNELS.map((c) => c.id),
   },
   {
     key: 'news',
-    labelKey: '新闻直播',
+    labelKey: 'components.liveNews.regionNews',
     channelIds: NEWS_CHANNELS_24_7.map((c) => c.id),
   },
   {
     key: 'finance',
-    labelKey: '财经频道',
+    labelKey: 'components.liveNews.regionFinance',
     channelIds: FINANCE_CHANNELS.map((c) => c.id),
   },
   {
     key: 'tech',
-    labelKey: '科教频道',
+    labelKey: 'components.liveNews.regionTech',
     channelIds: TECH_CHANNELS.map((c) => c.id),
   },
   {
     key: 'entertainment',
-    labelKey: '娱乐频道',
+    labelKey: 'components.liveNews.regionEntertainment',
     channelIds: ENTERTAINMENT_CHANNELS.map((c) => c.id),
   },
 ]
@@ -653,65 +540,6 @@ export function getAllOptionalChinaLiveChannels(): ChinaLiveChannel[] {
   ]
 }
 
-// ============================================
-// 直播源状态检测
-// ============================================
-
-/**
- * 检测直播源是否可用
- * Check if Live Source is Available
- *
- * @param url 直播源URL
- * @param timeout 超时时间（毫秒）
- * @returns 是否可用
- */
-export async function checkLiveSourceAvailable(
-  url: string,
-  timeout: number = 5000,
-): Promise<boolean> {
-  try {
-    const controller = new AbortController()
-    const timeoutId = setTimeout(() => controller.abort(), timeout)
-
-    await fetch(url, {
-      method: 'HEAD',
-      signal: controller.signal,
-      mode: 'no-cors', // 对于跨域资源
-    })
-
-    clearTimeout(timeoutId)
-    return true
-  } catch {
-    return false
-  }
-}
-
-/**
- * 批量检测直播源可用性
- * Batch Check Live Sources Availability
- *
- * @param channels 频道列表
- * @returns 可用频道ID列表
- */
-export async function batchCheckChannels(channels: ChinaLiveChannel[]): Promise<string[]> {
-  const results = await Promise.allSettled(
-    channels.map(async (channel) => {
-      const url = channel.hlsUrl || channel.backupUrls?.[0]
-      if (!url) return null
-
-      const available = await checkLiveSourceAvailable(url)
-      return available ? channel.id : null
-    }),
-  )
-
-  return results
-    .filter(
-      (r): r is PromiseFulfilledResult<string | null> =>
-        r.status === 'fulfilled' && r.value !== null,
-    )
-    .map((r) => r.value as string)
-}
-
 export default {
   CCTV_CHANNELS,
   SATELLITE_CHANNELS,
@@ -719,11 +547,7 @@ export default {
   FINANCE_CHANNELS,
   TECH_CHANNELS,
   ENTERTAINMENT_CHANNELS,
-  IPTV_SOURCES,
-  CHINA_LIVE_PLAYER_CONFIG,
   CHINA_CHANNEL_REGIONS,
   getDefaultChinaLiveChannels,
   getAllOptionalChinaLiveChannels,
-  checkLiveSourceAvailable,
-  batchCheckChannels,
 }

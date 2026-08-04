@@ -17,6 +17,35 @@ async function fetchWithTimeout(url, options, timeoutMs = 15000) {
   }
 }
 
+// 响应体大小上限 (审查: 无限制读取可被恶意大响应打爆内存)
+const MAX_BODY_BYTES = 5 * 1024 * 1024
+
+async function readTextBounded(response) {
+  const contentLength = Number(response.headers.get('content-length') || 0)
+  if (contentLength > MAX_BODY_BYTES) throw new Error('Response too large')
+  if (!response.body) return await response.text()
+  const reader = response.body.getReader()
+  const chunks = []
+  let total = 0
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    total += value.byteLength
+    if (total > MAX_BODY_BYTES) {
+      await reader.cancel()
+      throw new Error('Response too large')
+    }
+    chunks.push(value)
+  }
+  const flattened = new Uint8Array(total)
+  let offset = 0
+  for (const chunk of chunks) {
+    flattened.set(chunk, offset)
+    offset += chunk.byteLength
+  }
+  return new TextDecoder().decode(flattened)
+}
+
 function getRelayBaseUrl() {
   const relayUrl = process.env.WS_RELAY_URL || ''
   if (!relayUrl) return ''
@@ -420,7 +449,7 @@ export default async function handler(req) {
           if (!ALLOWED_DOMAINS.includes(redirectUrl.hostname)) {
             throw new Error('Redirect to disallowed domain')
           }
-          return fetchWithTimeout(
+          const secondHop = await fetchWithTimeout(
             redirectUrl.href,
             {
               headers: {
@@ -429,9 +458,23 @@ export default async function handler(req) {
                 Accept: 'application/rss+xml, application/xml, text/xml, */*',
                 'Accept-Language': 'en-US,en;q=0.9',
               },
+              // 审查: 第二跳不再 follow —— 否则后续 3xx 链可逃逸白名单跳到任意主机
+              redirect: 'manual',
             },
             timeout,
           )
+          // 第二跳若仍返回 3xx，拒绝（不再继续跟随）
+          if (secondHop.status >= 300 && secondHop.status < 400) {
+            const location2 = secondHop.headers.get('location')
+            if (location2) {
+              const thirdUrl = new URL(location2, redirectUrl.href)
+              if (!ALLOWED_DOMAINS.includes(thirdUrl.hostname)) {
+                throw new Error('Redirect to disallowed domain')
+              }
+            }
+            throw new Error('Redirect chain too long')
+          }
+          return secondHop
         }
       }
 
@@ -455,7 +498,7 @@ export default async function handler(req) {
       }
     }
 
-    const data = await response.text()
+    const data = await readTextBounded(response)
     const isSuccess = response.status >= 200 && response.status < 300
     return new Response(data, {
       status: response.status,
@@ -477,7 +520,6 @@ export default async function handler(req) {
     return new Response(
       JSON.stringify({
         error: isTimeout ? 'Feed timeout' : 'Failed to fetch feed',
-        details: error.message,
         url: feedUrl,
       }),
       {
