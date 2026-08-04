@@ -154,7 +154,7 @@ npm run dev
 
 **5. Open the app**
 
-Open your browser at: **http://localhost:3000**
+Open your browser at: **http://localhost:4921**
 
 ### Docker Deployment (Optional)
 
@@ -163,7 +163,7 @@ Open your browser at: **http://localhost:3000**
 docker build -t worldmonitor .
 
 # Run the container
-docker run -p 3000:3000 --env-file .env.local worldmonitor
+docker run -p 4921:4921 --env-file .env.local worldmonitor
 ```
 
 ---

@@ -12,7 +12,7 @@ const isE2E = process.env.VITE_E2E === '1'
 const isDesktopBuild = process.env.VITE_DESKTOP_RUNTIME === '1'
 const isProduction = process.env.NODE_ENV === 'production'
 const enableBrotli = process.env.ENABLE_BROTLI !== 'false'
-const serverPort = parseInt(process.env.VITE_SERVER_PORT || '3000', 10)
+const serverPort = parseInt(process.env.VITE_SERVER_PORT || '4921', 10)
 
 // 加载环境变量并注入 process.env（服务端代码需要）
 const env = loadEnv('', process.cwd(), '')
@@ -438,7 +438,7 @@ function sebufApiPlugin(): Plugin {
           const router = cachedRouter
           const corsMod = cachedCorsMod
 
-          const port = server.config.server.port || 3000
+          const port = server.config.server.port || 4921
           const url = new URL(req.url, `http://localhost:${port}`)
 
           let body: string | undefined

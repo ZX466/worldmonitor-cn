@@ -155,7 +155,7 @@ npm run dev
 
 **5. 访问应用**
 
-打开浏览器访问：**http://localhost:3000**
+打开浏览器访问：**http://localhost:4921**
 
 ### Docker 部署（可选）
 
@@ -164,7 +164,7 @@ npm run dev
 docker build -t worldmonitor .
 
 # 运行容器
-docker run -p 3000:3000 --env-file .env.local worldmonitor
+docker run -p 4921:4921 --env-file .env.local worldmonitor
 ```
 
 ---
