@@ -73,6 +73,7 @@
     "vitest": "^2.0.0"
   },
   "dependencies": {
+    "undici": "^8.10.0",
     "@deck.gl/aggregation-layers": "^9.2.6",
     "@deck.gl/core": "^9.2.6",
     "@deck.gl/geo-layers": "^9.2.6",
