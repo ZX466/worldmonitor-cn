@@ -22,16 +22,36 @@ for (const [key, val] of Object.entries(env)) {
 
 // 代理支持：本地开发让 server 端 fetch 走代理（如 Clash http://127.0.0.1:7897）
 // 仅当设置了 HTTPS_PROXY/HTTP_PROXY/ALL_PROXY 时启用；生产不设即不生效
+// 自动探测代理端口：Clash 未开则直连，避免所有 fetch 走死端口
 const proxyUrl = process.env.HTTPS_PROXY || process.env.HTTP_PROXY || process.env.ALL_PROXY
 if (proxyUrl) {
-  import('undici')
-    .then(({ ProxyAgent, setGlobalDispatcher }) => {
+  const probeProxy = async (url: string): Promise<boolean> => {
+    const { createConnection } = await import('node:net')
+    let u: URL
+    try { u = new URL(url) } catch { return false }
+    return new Promise((resolve) => {
+      const sock = createConnection(
+        { host: u.hostname, port: Number(u.port) || 80 },
+        () => { sock.destroy(); resolve(true) },
+      )
+      sock.setTimeout(300)
+      sock.on('timeout', () => { sock.destroy(); resolve(false) })
+      sock.on('error', () => { sock.destroy(); resolve(false) })
+    })
+  }
+  probeProxy(proxyUrl).then(async (reachable) => {
+    if (!reachable) {
+      console.warn(`[proxy] ${proxyUrl} 不可达（Clash 未开？），fetch 改为直连`)
+      return
+    }
+    try {
+      const { ProxyAgent, setGlobalDispatcher } = await import('undici')
       setGlobalDispatcher(new ProxyAgent(proxyUrl))
       console.log(`[proxy] Global fetch dispatcher -> ${proxyUrl}`)
-    })
-    .catch(() => {
+    } catch {
       console.warn(`[proxy] HTTPS_PROXY=${proxyUrl} 但 undici 未安装，请运行 \`npm install undici\``)
-    })
+    }
+  })
 }
 
 const brotliCompressAsync = promisify(brotliCompress)
